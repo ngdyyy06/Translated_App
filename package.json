@@ -1,0 +1,22 @@
+{
+  "name": "translated-app",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/api"],
+  "engines": { "node": ">=26.14.0 <27", "npm": ">=11 <12" },
+  "packageManager": "npm@11.21.3",
+  "scripts": {
+    "build": "npm run build --workspace @translated-app/api",
+    "build:watch": "npm run build:watch --workspace @translated-app/api",
+    "start": "npm run start --workspace @translated-app/api",
+    "start:dev": "npm run start:dev --workspace @translated-app/api",
+    "test": "node --experimental-strip-types --test apps/api/test/unit/*.test.mjs",
+    "test:e2e": "node --test apps/api/test/e2e/*.test.mjs",
+    "db:check": "npm run db:check --workspace @translated-app/api",
+    "db:migration:show": "npm run migration:show --workspace @translated-app/api",
+    "db:migration:run": "npm run migration:run --workspace @translated-app/api",
+    "db:local:start": "node scripts/local-postgres.mjs start",
+    "db:local:stop": "node scripts/local-postgres.mjs stop",
+    "db:local:check": "node scripts/local-postgres.mjs check"
+  }
+}

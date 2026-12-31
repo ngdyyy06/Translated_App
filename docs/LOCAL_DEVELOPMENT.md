@@ -1,0 +1,139 @@
+# Chạy backend local
+
+Phạm vi hiện có: khung NestJS, cấu hình môi trường, health/liveness/readiness, CORS và định dạng lỗi. Chưa có đăng nhập, chat, dịch, upload hoặc schema nghiệp vụ. README sản phẩm sẽ viết cuối theo yêu cầu người dùng.
+
+## Phiên bản và lựa chọn
+
+| Thành phần | Phiên bản đã khai báo | Lý do |
+|---|---|---|
+| Node.js / npm | 26.14.0 / 11.21.3 | Dùng phiên bản có trên máy; Node 26 thuộc dòng LTS tại thời điểm tra cứu 31/12/2026. Giới hạn engine cùng major để tránh thay runtime ngoài ý muốn. |
+| NestJS | 12.8.0 | Bản ổn định đã đối chiếu release và package metadata chính thức; ESM, dùng Express adapter. |
+| TypeScript | 6.0.3 | Bản ổn định cùng thế hệ Nest 12; cấu hình NodeNext và decorator metadata. |
+| TypeORM / pg | 1.1.4 / 8.23.1 | Một DataSource cho kết nối, transaction, SQL PostgreSQL và migration; không thêm ORM thứ hai hoặc adapter Nest riêng. |
+| reflect-metadata / rxjs | 0.2.2 / 7.8.2 | Thuộc phạm vi peer dependency Nest đã đối chiếu. |
+
+Các dependency được khai báo phiên bản chính xác. **Chưa có package-lock.json** vì npm registry không truy cập được trong phiên thực hiện; chưa xác minh toàn bộ dependency tree hay runtime Nest. Không tạo lockfile giả hoặc đánh dấu build thành công. Xem [báo cáo backend](BACKEND_STATUS.md).
+
+TypeORM dùng `synchronize: false`, `dropSchema: false`, `migrationsRun: false`. Backend không tự thay schema khi khởi động. Nhiệm vụ 01 chưa có entity/migration nghiệp vụ; phần đó thuộc nhiệm vụ 02. Migration chạy bằng CLI sau khi build, trong transaction và chỉ khi chủ động gọi lệnh.
+
+## Cài dependency
+
+Chạy các lệnh từ thư mục gốc dự án bằng PowerShell:
+
+```powershell
+node --version
+npm --version
+npm install --ignore-scripts
+npm run build
+```
+
+Lần cài đầu thành công phải sinh và giữ `package-lock.json`; commit lockfile cùng phần xác minh dependency. Sau đó các máy/CI dùng `npm ci --ignore-scripts`. Không dùng `npm ci` trước khi có lockfile. Không có bước đăng ký dịch vụ hoặc bật billing.
+
+## Chọn PostgreSQL local
+
+### Dùng PostgreSQL đã có
+
+Sao chép mẫu nếu chưa có file cấu hình:
+
+```powershell
+if (!(Test-Path -LiteralPath '.env')) {
+    Copy-Item -LiteralPath '.env.example' -Destination '.env'
+}
+```
+
+Sửa `DATABASE_URL` trong `.env` bằng thông tin database phát triển của bạn. Không ghi mật khẩu vào source, lệnh chia sẻ, log hoặc commit. Dùng database dành riêng cho dự án, UTF-8. Không chạy migration trên database có dữ liệu chưa được xác định phạm vi.
+
+### Tạo một cluster riêng bằng PostgreSQL native
+
+Nhánh này dùng binaries PostgreSQL có sẵn và dữ liệu mới ở `.local/postgres/data`. Không dùng dịch vụ PostgreSQL toàn máy, không sửa cluster cũ hoặc cổng 5432. Cần `initdb`, `pg_ctl`, `psql`, `createdb` trong PATH hoặc trỏ `POSTGRES_BIN` tới thư mục `bin` của PostgreSQL trên máy.
+
+```powershell
+# Chỉ cần dòng này nếu PostgreSQL chưa có trên PATH; thay bằng đường dẫn bin trên máy bạn.
+$env:POSTGRES_BIN = '<postgresql-bin-directory>'
+npm run db:local:start
+npm run db:local:check
+```
+
+Script chọn cổng `127.0.0.1:15432`, kiểm tra cổng trống trước khi dùng; cổng bị chiếm thì dừng và giữ nguyên dịch vụ đang chạy. Cluster dùng SCRAM và mật khẩu ngẫu nhiên; chỉ dành cho phát triển local. Trạng thái sở hữu và mật khẩu nằm trong `.local`; script tạo `.env` riêng nếu chưa có và không ghi đè `.env` hiện có. Tên user/database local là `translated_app_local`. Không in mật khẩu hoặc DATABASE_URL ra console.
+
+Trong môi trường thực thi có cơ chế dọn tiến trình con khi kết thúc phiên lệnh, PostgreSQL có thể bị dừng sau khi lệnh start kết thúc. Khi đó phải kiểm tra start/check/stop trong cùng phiên được giữ mở, hoặc chạy từ terminal PowerShell thông thường của người dùng. Không coi log khởi động là bằng chứng server còn chạy ở phiên sau.
+
+Nếu script báo thư mục local chưa hoàn chỉnh hoặc không đúng dấu sở hữu, kiểm tra tình trạng trước; không tự xóa thư mục để chạy lại. Script `stop` chỉ dừng cluster có dấu sở hữu hợp lệ, giữ nguyên dữ liệu:
+
+```powershell
+npm run db:local:stop
+```
+
+Docker/Compose chưa dùng được trong phiên kiểm tra nên nhiệm vụ này dùng PostgreSQL native. Chưa bổ sung nhánh Docker chưa được kiểm chứng.
+
+## Chạy và kiểm tra API
+
+Sau khi cài dependency/build thành công và có `.env`:
+
+```powershell
+npm run db:check
+npm start
+```
+
+Mở terminal khác:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:3000/health
+Invoke-RestMethod http://127.0.0.1:3000/health/live
+Invoke-RestMethod http://127.0.0.1:3000/health/ready
+```
+
+| Endpoint | Thành công | Khi database không dùng được |
+|---|---|---|
+| `GET /health` | 200, `status: ok` | Vẫn báo tiến trình đang phục vụ HTTP ở chế độ development/test. |
+| `GET /health/live` | 200, `status: ok` | Không phụ thuộc database. |
+| `GET /health/ready` | 200, `checks.database: up` sau truy vấn thật và kiểm tra UTF-8 | 503 với thông điệp chung; không lộ connection string/lỗi SQL. |
+
+Ở production, cấu hình bắt buộc DATABASE_URL không chứa giá trị mẫu, TLS có kiểm chứng certificate và CORS_ORIGINS HTTPS rõ ràng. Database không sẵn sàng thì khởi động thất bại; không chuyển sang database/provider giả. Chưa có tích hợp auth/translation/storage, nên chưa có kiểm chứng hay bộ cấu hình production cho những phần tương lai này.
+
+Để phát triển có tự biên dịch, dùng hai terminal: `npm run build:watch` và `npm run start:dev`. Lệnh start:dev theo dõi JavaScript trong dist; phải có build đầu tiên và giữ trình biên dịch chạy để phản ánh thay đổi TypeScript. Ctrl+C dừng tiến trình API và đóng kết nối.
+
+## Kiểm tra tự động
+
+```powershell
+# Không cần dependency bên ngoài: kiểm tra cấu hình, CORS, probe và định dạng lỗi.
+npm test
+
+# Cần npm install và build thành công: HTTP thật với database không hoạt động.
+npm run test:e2e
+
+# Thêm smoke test với PostgreSQL local; không gọi Google/SMS/cloud.
+$env:RUN_DATABASE_SMOKE = '1'
+npm run test:e2e
+Remove-Item Env:RUN_DATABASE_SMOKE
+
+# Kiểm tra kết nối bằng TypeORM, cần build và DATABASE_URL.
+npm run db:check
+
+# Xem và chạy migration chủ động sau khi đã có migration ở nhiệm vụ 02.
+npm run db:migration:show
+npm run db:migration:run
+```
+
+Unit test dùng Queryable giả có điều khiển để kiểm tra hành vi probe; kết quả đó không chứng minh TypeORM kết nối được. Script db:local:check dùng psql thật; db:check và smoke HTTP với database kiểm chứng thêm tầng driver/ORM khi đủ dependency.
+
+## Cấu hình và lỗi
+
+- PORT: 1–65535; mặc định 3000. APP_HOST mặc định loopback, không tự mở ra mạng ngoài.
+- CORS_ORIGINS: danh sách origin chính xác phân cách dấu phẩy, không wildcard hoặc đường dẫn; mặc định hai origin dev trong mẫu. CORS giới hạn trình duyệt, không thay xác thực/phân quyền.
+- DATABASE_SSL: chỉ `true` hoặc `false`; production bắt buộc true và không tắt xác minh certificate.
+- DATABASE_TIMEOUT_MS: 100–10000 ms, mặc định 3000; giới hạn connect và query. DATABASE_POOL_SIZE: 1–50, mặc định 5; phiên database dùng UTC.
+- Chỉ dùng thành phần cơ bản của DATABASE_URL; query string không được chấp nhận để tránh ghi đè cấu hình SSL/timeout bên ngoài các biến đã kiểm tra.
+- Lỗi HTTP có `success: false`, `error.code`, `error.statusCode`, `error.message`, `requestId`, timestamp UTC. Không echo query string, token, payload hoặc lỗi DB. Mỗi response có X-Request-Id do server sinh và Cache-Control no-store.
+- JSON giới hạn 64 KB. Cấu hình sai thì không khởi động, thông báo chỉ tên trường ở bộ kiểm tra; main không in dữ liệu cấu hình hoặc exception thô.
+- `.env`, `.local`, `.cache`, node_modules, dist và log được loại khỏi Git. Chỉ `.env.example` chứa giá trị mẫu được đưa lên repository.
+
+## Tài liệu chính thức đã đối chiếu
+
+- [Node.js releases](https://nodejs.org/en/about/previous-releases).
+- [NestJS 12.8.0 package metadata](https://github.com/nestjs/nest/blob/v12.8.0/packages/core/package.json).
+- [NestJS first steps](https://docs.nestjs.com/first-steps).
+- [NestJS Express adapter](https://github.com/nestjs/nest/tree/v12.8.0/packages/platform-express).
+- [TypeORM stable releases](https://github.com/typeorm/typeorm/releases/tag/1.1.4).
+- [TypeORM migration setup](https://typeorm.io/docs/migrations/setup/).
+- [TypeScript 6.0.3](https://github.com/microsoft/TypeScript/releases/tag/v6.0.3).
