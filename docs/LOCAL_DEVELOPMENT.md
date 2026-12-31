@@ -1,6 +1,6 @@
 # Chạy backend local
 
-Phạm vi hiện có: khung NestJS, cấu hình môi trường, health/liveness/readiness, CORS và định dạng lỗi. Chưa có đăng nhập, chat, dịch, upload hoặc schema nghiệp vụ. README sản phẩm sẽ viết cuối theo yêu cầu người dùng.
+Phạm vi hiện có: khung NestJS, cấu hình môi trường, health/liveness/readiness, CORS và định dạng lỗi. Đã có migration schema nghiệp vụ tại Prompt 02, chưa tự áp lên database phát triển. Chưa có đăng nhập, chat, dịch hoặc upload. README sản phẩm sẽ viết cuối theo yêu cầu người dùng.
 
 ## Phiên bản và lựa chọn
 
@@ -12,9 +12,9 @@ Phạm vi hiện có: khung NestJS, cấu hình môi trường, health/liveness/
 | TypeORM / pg | 1.1.4 / 8.23.1 | Một DataSource cho kết nối, transaction, SQL PostgreSQL và migration; không thêm ORM thứ hai hoặc adapter Nest riêng. |
 | reflect-metadata / rxjs | 0.2.2 / 7.8.2 | Thuộc phạm vi peer dependency Nest đã đối chiếu. |
 
-Các dependency được khai báo phiên bản chính xác. Đã cài thành công và sinh package-lock.json; npm run doctor/nội dung workspace lockfile, npm ls --all, build, 28 unit test và 2 HTTP e2e test đều đạt. Xem [báo cáo backend](BACKEND_STATUS.md).
+Các dependency được khai báo phiên bản chính xác. Đã cài thành công và sinh package-lock.json; npm run doctor/nội dung workspace lockfile, npm ls --all, build, 28 unit test và 2 HTTP e2e test đều đạt. Xem [báo cáo backend](../reports/01_BACKEND_REPORT.md).
 
-TypeORM dùng `synchronize: false`, `dropSchema: false`, `migrationsRun: false`. Backend không tự thay schema khi khởi động. Nhiệm vụ 01 chưa có entity/migration nghiệp vụ; phần đó thuộc nhiệm vụ 02. Migration chạy bằng CLI sau khi build, trong transaction và chỉ khi chủ động gọi lệnh.
+TypeORM dùng `synchronize: false`, `dropSchema: false`, `migrationsRun: false`. Backend không tự thay schema khi khởi động. Nhiệm vụ 02 đã có SQL migration cho schema nghiệp vụ, chưa tạo ORM entity để triển khai API. Migration chạy bằng CLI sau khi build, trong transaction và chỉ khi chủ động gọi lệnh.
 
 ## Cài dependency
 
@@ -118,7 +118,7 @@ Remove-Item Env:RUN_DATABASE_SMOKE
 # Kiểm tra kết nối bằng TypeORM, cần build và DATABASE_URL.
 npm run db:check
 
-# Xem và chạy migration chủ động sau khi đã có migration ở nhiệm vụ 02.
+# Xem và chạy migration chủ động; kiểm tra DATABASE_URL trước.
 npm run db:migration:show
 npm run db:migration:run
 ```
@@ -162,3 +162,14 @@ Wrapper chỉ tin cậy đường dẫn gốc dự án cho riêng tiến trình 
 - [TypeORM stable releases](https://github.com/typeorm/typeorm/releases/tag/1.1.4).
 - [TypeORM migration setup](https://typeorm.io/docs/migrations/setup/).
 - [TypeScript 6.0.3](https://github.com/microsoft/TypeScript/releases/tag/v6.0.3).
+
+## Database và migration — Prompt 02
+
+Yêu cầu PostgreSQL 18+ (kiểm chứng 18.6), UTF-8, UTC. Xem [mô hình dữ liệu nội bộ](DATA_MODEL.md). Để kiểm tra migration/seed/ràng buộc trên database test được tạo và dọn riêng:
+
+```powershell
+$env:POSTGRES_BIN = '<postgresql-bin-directory>'
+npm run db:test
+```
+
+Lệnh đã đạt 13/13. Không tự áp migration/seed vào database phát triển. Khi cần dựng schema phát triển từ database đã chọn, bật PostgreSQL, kiểm tra DATABASE_URL trỏ đúng database, build rồi chủ động gọi npm run db:migration:show và npm run db:migration:run. Không dùng seed test trên dữ liệu thật; initial rollback chỉ cho phép database test. Không chạy migrate khi chưa xác định được database đích.

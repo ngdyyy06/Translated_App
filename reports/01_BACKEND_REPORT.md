@@ -1,4 +1,4 @@
-# Kiểm tra backend — nhiệm vụ 01
+# Báo cáo nghiệm thu backend — Prompt 01
 
 Ngày: 31/12/2026, Asia/Saigon. Trạng thái: **DONE_VERIFIED (local)**. Đã build và kiểm tra NestJS/TypeORM/PostgreSQL thật; kết quả hiện tại ở phần nghiệm thu bên dưới. Các mục lỗi cũ được giữ dưới dạng lịch sử.
 
@@ -8,7 +8,7 @@ Ngày: 31/12/2026, Asia/Saigon. Trạng thái: **DONE_VERIFIED (local)**. Đã b
 - Bộ kiểm tra môi trường, mẫu `.env.example`, CORS theo allowlist, health/liveness/readiness, định dạng lỗi thống nhất và đóng kết nối khi shutdown.
 - TypeORM DataSource dùng PostgreSQL, tắt tự đồng bộ/xóa schema/chạy migration. Chưa có schema nghiệp vụ.
 - Script PostgreSQL native riêng trong thư mục local; mật khẩu ngẫu nhiên không ghi vào source, cổng 15432 và kiểm tra dấu sở hữu để giữ nguyên database khác.
-- Unit test độc lập, bộ HTTP e2e và smoke PostgreSQL đã viết; hướng dẫn tại [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md).
+- Unit test độc lập, bộ HTTP e2e và smoke PostgreSQL đã viết; hướng dẫn tại [LOCAL_DEVELOPMENT.md](../docs/LOCAL_DEVELOPMENT.md).
 - README sản phẩm để cuối; chưa chuyển nhiệm vụ 02.
 
 ## Lịch sử kiểm tra trước khi cài dependency
