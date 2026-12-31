@@ -173,3 +173,7 @@ npm run db:test
 ```
 
 Lệnh đã đạt 13/13. Không tự áp migration/seed vào database phát triển. Khi cần dựng schema phát triển từ database đã chọn, bật PostgreSQL, kiểm tra DATABASE_URL trỏ đúng database, build rồi chủ động gọi npm run db:migration:show và npm run db:migration:run. Không dùng seed test trên dữ liệu thật; initial rollback chỉ cho phép database test. Không chạy migrate khi chưa xác định được database đích.
+
+## Hợp đồng API/realtime — Prompt 03
+
+Xem [API_CONTRACT.md](API_CONTRACT.md) và [REALTIME_CONTRACT.md](REALTIME_CONTRACT.md). Kiểm tra DTO TypeScript và ví dụ giả bằng npm run test:contracts (không cần database hoặc provider). Lệnh này không gọi API nghiệp vụ hoặc Socket.IO; các endpoint vẫn thuộc nhiệm vụ sau. Cần bổ sung messageVersion và durable feed/cursor ở 09–10 trước khi phát cập nhật nhiều thiết bị.

@@ -22,6 +22,7 @@
     "start:dev": "npm run start:dev --workspace @translated-app/api",
     "test": "node --experimental-strip-types --test apps/api/test/unit/*.test.mjs",
     "test:e2e": "node --test apps/api/test/e2e/*.test.mjs",
+    "test:contracts": "tsc --project contracts/tsconfig.json && node --experimental-strip-types --test contracts/v1/contract.test.mjs",
     "db:check": "npm run db:check --workspace @translated-app/api",
     "db:test": "npm run build && node scripts/test-database.mjs",
     "db:migration:show": "npm run migration:show --workspace @translated-app/api",
