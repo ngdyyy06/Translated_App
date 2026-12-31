@@ -22,9 +22,9 @@ function run(name, args, password, allowFailure = false) {
   let result;
   try {
     result = spawnSync(executable(name), args, {
-    windowsHide: true, encoding: 'utf8', timeout: 20000,
-    stdio: detachedOutput === undefined ? 'pipe' : ['ignore', detachedOutput, detachedOutput],
-    env: { ...process.env, PGPASSWORD: password ?? '', PGCONNECT_TIMEOUT: '3', PSQL_HISTORY: '' },
+      windowsHide: true, encoding: 'utf8', timeout: 20000,
+      stdio: detachedOutput === undefined ? 'pipe' : ['ignore', detachedOutput, detachedOutput],
+      env: { ...process.env, PGPASSWORD: password ?? '', PGCONNECT_TIMEOUT: '3', PSQL_HISTORY: '' },
     });
   } finally {
     if (detachedOutput !== undefined) fs.closeSync(detachedOutput);

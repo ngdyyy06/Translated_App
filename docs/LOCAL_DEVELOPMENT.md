@@ -18,6 +18,14 @@ TypeORM dùng `synchronize: false`, `dropSchema: false`, `migrationsRun: false`.
 
 ## Cài dependency
 
+Kiểm tra nguyên nhân thiếu công cụ trước khi build:
+
+```powershell
+npm run doctor
+```
+
+Lệnh đọc phiên bản package đã cài và lockfile, không đọc mật khẩu hoặc gọi cloud. Các lệnh build/start/HTTP test kiểm tra điều kiện trước khi chạy: thiếu thư viện báo DEPENDENCY_MISSING, thiếu build báo BUILD_MISSING, thay vì lỗi tsc hoặc MODULE_NOT_FOUND ở bước sau. Chỉ dẫn phiên bản không đồng nghĩa đã cài được thư viện.
+
 Chạy các lệnh từ thư mục gốc dự án bằng PowerShell:
 
 ```powershell
@@ -116,6 +124,23 @@ npm run db:migration:run
 ```
 
 Unit test dùng Queryable giả có điều khiển để kiểm tra hành vi probe; kết quả đó không chứng minh TypeORM kết nối được. Script db:local:check dùng psql thật; db:check và smoke HTTP với database kiểm chứng thêm tầng driver/ORM khi đủ dependency.
+
+Sau khi cài dependency thành công, có thể chạy toàn bộ phần local trong một phiên:
+
+```powershell
+$env:POSTGRES_BIN = '<postgresql-bin-directory>'
+npm run verify:local
+```
+
+Lệnh kiểm tra điều kiện → build → unit test → bật PostgreSQL riêng → xác minh .env trỏ đúng database riêng → psql/TypeORM → HTTP e2e và DB smoke → dừng cluster riêng trong finally. Dữ liệu giữ nguyên. Nếu .env đang trỏ database khác hoặc biến DATABASE_URL kế thừa khác cấu hình local, lệnh dừng để giữ nguyên cấu hình. Chưa kiểm chứng toàn bộ lệnh này khi dependency chưa cài được.
+
+## Git trong thư mục dự án
+
+```powershell
+npm run git -- status --short --branch
+```
+
+Wrapper chỉ tin cậy đường dẫn gốc dự án cho riêng tiến trình Git bằng safe.directory, không thêm ngoại lệ toàn máy hoặc wildcard. Cách này đã xử lý lỗi dubious ownership khi đọc trạng thái. Nó không cấp thêm quyền filesystem hoặc quyền GitHub: nếu ghi .git/index.lock bị Permission denied, cần phiên có quyền ghi metadata Git trước khi commit; nếu integration trả 403, cần quyền ghi của kết nối đó. Kiểm tra mới nhất đã xác nhận origin cấu hình đúng repository và commit nền có trên cả local lẫn GitHub.
 
 ## Cấu hình và lỗi
 

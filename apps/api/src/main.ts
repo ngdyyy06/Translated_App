@@ -11,7 +11,9 @@ try {
     await app.close();
     throw new Error('Startup failed');
   }
-} catch {
-  console.error('API startup failed. Check environment configuration, database availability and port.');
+} catch (error) {
+  const message = error instanceof Error && /^Invalid configuration: [A-Z_]+$/.test(error.message)
+    ? error.message : 'API startup failed. Check environment configuration, database availability and port.';
+  console.error(message);
   process.exitCode = 1;
 }
