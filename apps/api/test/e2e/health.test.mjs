@@ -6,7 +6,7 @@ import { createApplication } from '../../dist/application.js';
 import { parseEnvironment } from '../../dist/config/environment.js';
 import { DatabaseService } from '../../dist/database/database.service.js';
 
-const envFile = new URL('../../../../../.env', import.meta.url);
+const envFile = new URL('../../../../.env', import.meta.url);
 if (existsSync(envFile)) loadEnvFile(envFile);
 
 test('real HTTP liveness, CORS, error sanitization and database-down readiness', async () => {

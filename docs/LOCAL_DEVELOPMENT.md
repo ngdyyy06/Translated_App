@@ -12,7 +12,7 @@ Phạm vi hiện có: khung NestJS, cấu hình môi trường, health/liveness/
 | TypeORM / pg | 1.1.4 / 8.23.1 | Một DataSource cho kết nối, transaction, SQL PostgreSQL và migration; không thêm ORM thứ hai hoặc adapter Nest riêng. |
 | reflect-metadata / rxjs | 0.2.2 / 7.8.2 | Thuộc phạm vi peer dependency Nest đã đối chiếu. |
 
-Các dependency được khai báo phiên bản chính xác. **Chưa có package-lock.json** vì npm registry không truy cập được trong phiên thực hiện; chưa xác minh toàn bộ dependency tree hay runtime Nest. Không tạo lockfile giả hoặc đánh dấu build thành công. Xem [báo cáo backend](BACKEND_STATUS.md).
+Các dependency được khai báo phiên bản chính xác. Đã cài thành công và sinh package-lock.json; npm run doctor/nội dung workspace lockfile, npm ls --all, build, 28 unit test và 2 HTTP e2e test đều đạt. Xem [báo cáo backend](BACKEND_STATUS.md).
 
 TypeORM dùng `synchronize: false`, `dropSchema: false`, `migrationsRun: false`. Backend không tự thay schema khi khởi động. Nhiệm vụ 01 chưa có entity/migration nghiệp vụ; phần đó thuộc nhiệm vụ 02. Migration chạy bằng CLI sau khi build, trong transaction và chỉ khi chủ động gọi lệnh.
 
@@ -35,7 +35,7 @@ npm install --ignore-scripts
 npm run build
 ```
 
-Lần cài đầu thành công phải sinh và giữ `package-lock.json`; commit lockfile cùng phần xác minh dependency. Sau đó các máy/CI dùng `npm ci --ignore-scripts`. Không dùng `npm ci` trước khi có lockfile. Không có bước đăng ký dịch vụ hoặc bật billing.
+Giữ package-lock.json đã được npm tạo; các máy/CI có lockfile dùng npm ci --ignore-scripts để cài lại đúng phiên bản. Không sửa lockfile thủ công. Không có bước đăng ký dịch vụ hoặc bật billing.
 
 ## Chọn PostgreSQL local
 
@@ -132,7 +132,7 @@ $env:POSTGRES_BIN = '<postgresql-bin-directory>'
 npm run verify:local
 ```
 
-Lệnh kiểm tra điều kiện → build → unit test → bật PostgreSQL riêng → xác minh .env trỏ đúng database riêng → psql/TypeORM → HTTP e2e và DB smoke → dừng cluster riêng trong finally. Dữ liệu giữ nguyên. Nếu .env đang trỏ database khác hoặc biến DATABASE_URL kế thừa khác cấu hình local, lệnh dừng để giữ nguyên cấu hình. Chưa kiểm chứng toàn bộ lệnh này khi dependency chưa cài được.
+Lệnh kiểm tra điều kiện → build → unit test → bật PostgreSQL riêng → xác minh .env trỏ đúng database riêng → psql/TypeORM → HTTP e2e và DB smoke → dừng cluster riêng trong finally. Dữ liệu giữ nguyên. Nếu .env đang trỏ database khác hoặc biến DATABASE_URL kế thừa khác cấu hình local, lệnh dừng để giữ nguyên cấu hình. Pipeline đã chạy thành công trên Windows với PostgreSQL 18.6, 28/28 unit và 2/2 e2e test.
 
 ## Git trong thư mục dự án
 
@@ -140,7 +140,7 @@ Lệnh kiểm tra điều kiện → build → unit test → bật PostgreSQL ri
 npm run git -- status --short --branch
 ```
 
-Wrapper chỉ tin cậy đường dẫn gốc dự án cho riêng tiến trình Git bằng safe.directory, không thêm ngoại lệ toàn máy hoặc wildcard. Cách này đã xử lý lỗi dubious ownership khi đọc trạng thái. Nó không cấp thêm quyền filesystem hoặc quyền GitHub: nếu ghi .git/index.lock bị Permission denied, cần phiên có quyền ghi metadata Git trước khi commit; nếu integration trả 403, cần quyền ghi của kết nối đó. Kiểm tra mới nhất đã xác nhận origin cấu hình đúng repository và commit nền có trên cả local lẫn GitHub.
+Wrapper chỉ tin cậy đường dẫn gốc dự án cho riêng tiến trình Git bằng safe.directory, không thêm ngoại lệ toàn máy hoặc wildcard. Wrapper không cấp quyền ghi Git. Người dùng tự push; giữ lockfile và các thay đổi đã kiểm thử, không đưa .env, .local, node_modules hoặc dist lên repository.
 
 ## Cấu hình và lỗi
 
