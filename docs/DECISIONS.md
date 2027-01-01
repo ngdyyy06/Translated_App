@@ -131,3 +131,7 @@ Theo yêu cầu mới của người dùng: gom báo cáo nghiệm thu hoàn ch�
 - Hợp đồng HTTP v1, DTO TypeScript chia sẻ, UUID canonical, decimal string cho bigint, UTC ISO string, version/message identity tách snapshot; HTTP send là nguồn ack, Socket.IO delivery tùy quyền, sync trên durable feed với cursor opaque riêng account. Các lựa chọn này là thiết kế kỹ thuật, không xác nhận quyết định sản phẩm đang mở.
 - P01–P11/O01–O08 giữ trạng thái; login provider/transport, username/trường hồ sơ, quyền tin chờ, trạng thái UI, thu hồi, ảnh/giới hạn/quota và retention đều cần xác nhận trước phần phụ thuộc.
 - GAP được ghi trong API_CONTRACT.md/REALTIME_CONTRACT.md: schema version và feed/outbox ở 09–10, auth flow 05–06, hide per-message/xóa 19–21. Không triển khai runtime hoặc migration ở 03.
+
+## Cho phép đồng bộ GitHub trong lượt này
+
+**DA_CHOT — 01/01/2027:** người dùng yêu cầu đẩy hết dự án lên `https://github.com/ngdyyy06/Translated_App`. Cho phép stage/commit/push các thay đổi hiện tại, kể cả tài liệu nguồn/tiến độ trước đây giữ local; secrets, database, SDK/cache và artifacts local vẫn không đưa lên Git. Chỉ dẫn này áp dụng cho yêu cầu đồng bộ hiện tại, không tự chuyển thành quyền push các nhiệm vụ tương lai. Không force-push hoặc ghi đè lịch sử remote.
