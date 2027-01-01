@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "production",
+  "DEMO_MODE": "false",
+  "API_BASE_URL": "https://api.example.invalid"
+}

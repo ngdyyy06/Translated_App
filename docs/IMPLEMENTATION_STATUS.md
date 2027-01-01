@@ -1,0 +1,254 @@
+# Tiến độ triển khai Translated App
+
+Cập nhật: 01/01/2027 (Asia/Saigon). Nguồn: kế hoạch phiên bản 1.0 và bộ prompt cùng thư mục gốc.
+
+Tài liệu liên quan: [môi trường](ENVIRONMENT.md), [sổ quyết định](DECISIONS.md), [kế hoạch](../KE_HOACH_PHAT_TRIEN_TRANSLATED_APP.md), [bộ prompt](../BO_PROMPT_CODEX_TRANSLATED_APP.md).
+
+Nhiệm vụ được giao gần nhất: **04 — DONE_VERIFIED (local UI/demo, web trên Chrome)**, có sửa tiếp phím soạn tin theo yêu cầu. Khung Flutter theo bố cục/màu đã duyệt, vi/en/ja, **21/21 test local** sau cập nhật Enter/Shift+Enter, analyze và build web đạt; Chrome chạy bản build đã kiểm tra riêng. Runner `flutter test --platform chrome` trước đó bị iframe stalled, không tính đạt; native chưa build. Nhiệm vụ 05 vẫn TODO.
+
+## Yêu cầu riêng — Ảnh đề xuất trang chủ
+
+- Trạng thái: **DONE_LOCAL** (ảnh xem trước). Người dùng chọn ảnh thiết kế để duyệt, chưa yêu cầu code Flutter.
+- Dùng hướng dẫn `ui-ux-pro-max` và `imagegen`; tạo ảnh bằng công cụ image_gen tích hợp, gồm trang chủ danh sách chat trên desktop/mobile và khung chat minh họa trên desktop. Phong cách nền sáng, xanh teal, nội dung giả, có thao tác xem bản gốc.
+- Ảnh xem trước được hiển thị trong hội thoại; file gốc: `C:/Users/ADMIN/.codex/generated_images/01a2cb65-c3a4-7e62-aa89-6d71f8e08191/exec-9e65dc20-5f82-489b-abdb-ddc5b6f006ae.png`. Chưa phải asset được ứng dụng sử dụng hoặc thiết kế đã duyệt.
+- Kiểm tra: các lệnh Python tìm hướng thiết kế và UX đều exit 0; quan sát ảnh đầu ra có đủ hai kích thước, danh sách chat, điều hướng, bản dịch và nút xem bản gốc. Chưa kiểm chứng tương tác, accessibility, responsive hoặc build vì chỉ là ảnh. Không chạy test ứng dụng do không đổi mã nguồn.
+- Không có phụ thuộc ngoài chặn việc bàn giao ảnh; chờ phản hồi thiết kế. Prompt 04 vẫn **TODO**; không thay đổi backend/database, không commit/push.
+
+## Quy ước
+
+### Cập nhật ảnh trang chủ theo phản hồi người dùng
+
+- **DONE_LOCAL — thử màu theo ảnh người dùng, hướng mới nhất đen chủ đạo:** đã tạo các bản xem trước riêng (trắng gạo/mận/matcha; be/nâu/cobalt; đỏ rượu/kem; sage/kem), sau đó tạo bản đen chủ đạo, trắng/đỏ làm điểm nhấn theo điều chỉnh mới nhất. Tất cả giữ bố cục desktop/mobile đã duyệt, dùng image_gen chỉnh từ ảnh tham chiếu, không đổi mã ứng dụng. Lệnh tạo bản đen/trắng/đỏ đầu tiên bị người dùng ngắt, không coi là kết quả bàn giao; bản đen chủ đạo tạo lại thành công.
+- Ảnh mới nhất: `C:/Users/ADMIN/.codex/generated_images/01a2cb65-c3a4-7e62-aa89-6d71f8e08191/exec-13db5eed-c392-4d75-ae84-7ee25f4b8056.png`. Các bản màu tham khảo trong cùng thư mục: `exec-bea9ffeb-0e5b-4d31-9ee4-ee49648553b5.png`, `exec-7b463119-0810-4a57-9d98-b06da57d215b.png`, `exec-6ce761a7-749e-4eb0-9505-c2970a27cf82.png`, `exec-df801001-1945-4b19-8229-71c479cd7df7.png`.
+- Kiểm chứng: đã xem ảnh đầu ra, bản mới có nền đen trên desktop/mobile, chữ/icon trắng và các nút/badge nhấn đỏ, các khối chính và thao tác được giữ. Chỉ là ảnh đề xuất; chưa kiểm thử tương tác, contrast bằng mã, responsive hay build. Không chạy test ứng dụng vì không đổi code/database. Chờ phản hồi màu; Prompt 04 vẫn TODO, không commit/push.
+
+- Cập nhật mới nhất: người dùng **đã chốt bố cục** bản Gmail × Instagram, chỉ yêu cầu đổi màu/icon. **DONE_LOCAL** ảnh chỉnh từ ảnh tham chiếu bằng image_gen: `C:/Users/ADMIN/.codex/generated_images/01a2cb65-c3a4-7e62-aa89-6d71f8e08191/exec-339dfe2b-ddb4-43bf-ab56-295c3ecff046.png`. Áp dụng `design-system`, `ui-ux-pro-max`, `imagegen`; tra icon hai lần exit 0 nhưng không có kết quả khớp, dùng nguyên tắc icon viền nhất quán thay vì coi là mẫu đã tìm thấy. Quan sát ảnh giữ bố cục chính desktop/mobile và các thao tác; bỏ điểm nhấn hồng/tím, đề xuất trắng ngà/chữ than/xanh lam trầm. Màu/icon chưa duyệt, độ chính xác vector/kích thước nét và accessibility chưa kiểm chứng qua ảnh. Không thay code/database, không chạy test ứng dụng. Prompt 04 vẫn TODO; chờ phản hồi bản màu/icon.
+
+- Phản hồi mới nhất: kết hợp Gmail (tìm kiếm, sidebar, danh sách hội thoại) và Instagram (avatar, icon nét mảnh, khoảng trắng). **DONE_LOCAL** ảnh đề xuất mới bằng image_gen: `C:/Users/ADMIN/.codex/generated_images/01a2cb65-c3a4-7e62-aa89-6d71f8e08191/exec-0bca233c-3147-4aa0-b2c6-85e5738fc7da.png`. Đã xem ảnh desktop/mobile, các thao tác chính còn hiển thị; không có đăng bài/feed/story. Nền sáng và điểm nhấn hồng/tím là đề xuất hình ảnh, chưa duyệt triển khai. Không chạy test ứng dụng vì không đổi code; tương tác/accessibility chưa kiểm chứng. Prompt 04 vẫn TODO.
+
+- **DONE_LOCAL** (ảnh đề xuất mới): trang chủ riêng cho ứng dụng nhắn tin, khác màn hình danh sách chat trước đó. Có đổi ngôn ngữ, vào trò chuyện, tìm người để follow, đang theo dõi/người theo dõi, cập nhật trang cá nhân, đổi tài khoản và đăng xuất. Người dùng yêu cầu hướng sử dụng tương tự Discord; không suy rộng sang server/chat nhóm hoặc bảng tin mạng xã hội.
+- Tạo bằng image_gen tích hợp; ảnh mới: `C:/Users/ADMIN/.codex/generated_images/01a2cb65-c3a4-7e62-aa89-6d71f8e08191/exec-181bfe71-5ac8-413c-91c2-68a2955e40f1.png`. Nội dung giả; navy/cobalt/cam đào là đề xuất chưa được duyệt.
+- Đã quan sát ảnh: desktop/mobile đều có các nút chính được yêu cầu; chữ rõ, không có luồng đăng bài. Chưa kiểm thử tương tác/accessibility/build vì chỉ là ảnh. Không chạy test ứng dụng, không thay mã hoặc database. Prompt 04 giữ **TODO**; bước tiếp theo là nhận phản hồi ảnh, chưa bắt đầu lập trình.
+
+| Trạng thái | Ý nghĩa |
+|---|---|
+| TODO | Chưa thực hiện; có thể có phụ thuộc chưa đáp ứng. |
+| IN_PROGRESS | Đang thực hiện đúng nhiệm vụ được giao. |
+| DONE_LOCAL | Hoàn tất phần local đã nêu và kiểm tra liên quan; không đồng nghĩa đã tích hợp dịch vụ thật. |
+| DONE_VERIFIED | Hoàn tất và có bằng chứng xác minh đúng phạm vi yêu cầu; phải ghi môi trường/provider/nền tảng. |
+| BLOCKED_EXTERNAL | Phần cần thiết đang bị chặn bởi quyền, công cụ, credentials, thiết bị hoặc dịch vụ ngoài. |
+| NEEDS_DECISION | Thiếu quyết định thực sự chặn phần đang làm. |
+
+Trạng thái ban đầu của cả 26 nhiệm vụ là `TODO`. Ở lượt 00 chỉ nhiệm vụ 00 được cập nhật; lượt hiện tại bắt đầu 01 theo yêu cầu mới. Các blocker dự kiến được ghi riêng, không giả định nhiệm vụ tương lai đã bắt đầu. `DONE_LOCAL` của 00 chỉ nói về kiểm kê và tài liệu; không xác nhận backend/client/database/cloud hoạt động.
+
+## Danh sách đầy đủ
+
+| ID | Nhiệm vụ | Phụ thuộc chính | Trạng thái |
+|---|---|---|---|
+| 00 | Kiểm tra dự án và lập sổ quyết định | Không | DONE_LOCAL |
+| 01 | Khung backend và môi trường local | 00 | DONE_VERIFIED |
+| 02 | Database và migration | 01 | DONE_VERIFIED |
+| 03 | Hợp đồng API và sự kiện | 02 | DONE_VERIFIED |
+| 04 | Khung Flutter và bộ ngôn ngữ giao diện | 00, 03 | DONE_VERIFIED |
+| 05 | Xác thực Google và phiên backend | 02, 03 | TODO |
+| 06 | OTP số điện thoại và liên kết tài khoản | 05 | TODO |
+| 07 | Hồ sơ, username và ngôn ngữ backend | 05 | TODO |
+| 08 | Follow, chặn và tin nhắn chờ backend | 07 | TODO |
+| 09 | Chat chữ qua API và lịch sử | 08 | TODO |
+| 10 | Chat thời gian thực, outbox và receipt | 09 | TODO |
+| 11 | Worker dịch và hạn mức, dùng provider giả | 09, 10 | TODO |
+| 12 | Google Translation NMT thật | 11 | TODO |
+| 13 | Flutter: đăng nhập và tạo tài khoản | 04–07 | TODO |
+| 14 | Flutter: hồ sơ, tìm kiếm và follow | 08, 13 | TODO |
+| 15 | Flutter: màn hình chat chữ và bản dịch | 10–14 | TODO |
+| 16 | Offline, lưu cục bộ và đồng bộ lại | 15 | TODO |
+| 17 | Backend lưu và gửi ảnh riêng tư | 09 | TODO |
+| 18 | Flutter gửi và xem ảnh | 15, 17 | TODO |
+| 19 | Trả lời, xóa phía mình và thu hồi | 10, 15–18 | TODO |
+| 20 | Thông báo nền | 13, 15, 18 | TODO |
+| 21 | Báo cáo, xóa tài khoản và vận hành nội bộ | 08, 17, 19 | TODO |
+| 22 | Kiểm thử tích hợp và khả năng phục hồi | 05–21 | TODO |
+| 23 | Build và kiểm thử đa nền tảng | 22 | TODO |
+| 24 | Triển khai staging/beta theo lời mời | 22, 23 + hạ tầng | TODO |
+| 25 | Chuẩn bị bản phát hành công khai | 24 | TODO |
+
+Các nhiệm vụ 05–25 chưa thực hiện. Kết quả 01–04 ghi riêng bên dưới; các trạng thái cũ trong nhật ký và các lượt tạo ảnh là lịch sử.
+
+## Thiết lập quy tắc và đối chiếu skill
+
+- Theo yêu cầu riêng sau nhiệm vụ 03: tạo `../AGENTS.md` từ quy tắc chung, quyết định đã chốt và chỉ dẫn mới; chuyển cẩm nang Word thành `../Cam_nang_Skill_Codex.md`, giữ 14 mục, 5 bảng, khối lệnh và liên kết. Không coi ví dụ trong cẩm nang là lệnh phải chạy.
+- Đã kiểm tra 51/51 skill tại `C:\Users\ADMIN\.agents\skills`: SKILL.md, metadata tên/mô tả và Skills CLI nhận diện. Đủ 26/26 skill công khai trong cẩm nang; upstream MongoDB `--list` trả 9 skill, local đủ 9. Arc đủ 13 tài liệu đi kèm. CLI list global và MongoDB list đều exit 0; hash toàn bộ file skill trước/sau không đổi.
+- Không cài bổ sung vì bộ công khai đã đủ. Riêng `write-clear-strict` còn `BLOCKED_EXTERNAL`: cẩm nang chỉ nhắc skill riêng, không có nguồn cài và chưa tìm thấy bản gốc local. Cần đường dẫn/kho nguồn để cài đúng bản; không tự tạo bản thay thế hoặc báo đã cài.
+- Chi tiết đối chiếu: [kiểm kê skill](SKILL_INVENTORY.md). Đây là kiểm tra cài đặt/nhận diện, không phải kiểm thử toàn bộ script/MCP của từng skill. Không chạy kiểm thử ứng dụng vì không đổi mã ứng dụng.
+- Không tạo `.claude`, giữ các thay đổi xóa Arc trong Git đã có từ trước. Không stage, commit hoặc push. Prompt 04 vẫn `TODO`; không bắt đầu nhiệm vụ 04–25.
+
+## Nhiệm vụ 00 — Kiểm tra và ghi nhận
+
+### Kết quả và file chính
+
+- Đã đọc kế hoạch và bộ prompt, áp dụng quy tắc chung và nội dung AGENTS.md được người dùng cung cấp trong phiên; không thấy AGENTS.md vật lý trong dự án/chuỗi thư mục cha.
+- Kiểm kê trước sửa: chỉ hai tài liệu đầu vào; chưa có mã nguồn, dependency hoặc Git repository.
+- Tạo `docs/ENVIRONMENT.md`: phiên bản, đường dẫn, lệnh kiểm tra, kết quả và giới hạn quyền; phân biệt công cụ ngoài PATH với công cụ chưa tìm thấy.
+- Tạo `docs/DECISIONS.md`: 19 mục đã chốt, 11 đề xuất, 8 mục chưa quyết định; giữ nguyên trạng thái các điểm mở. Chưa cần hỏi quyết định sản phẩm để bắt đầu nền tảng local 01.
+- Tạo file tiến độ này với đủ nhiệm vụ 00–25; chỉ 00 là `DONE_LOCAL`.
+
+### Lệnh và kiểm tra đã thực hiện
+
+Danh sách lệnh công cụ và kết quả chi tiết nằm trong `ENVIRONMENT.md`.
+
+| Kiểm tra | Kết quả | Bằng chứng/giới hạn |
+|---|---|---|
+| Đọc tài liệu và kiểm tra hướng dẫn | PASS | Nguồn gốc và phạm vi chỉ nhiệm vụ 00 được ghi rõ. |
+| Git/Node/npm | PASS kiểm kê | Git 2.56.1.windows.2, Node v26.14.0, npm 11.21.3. Git repository chưa tồn tại (exit 128 đúng hiện trạng). |
+| PostgreSQL CLI | PASS kiểm kê | psql/postgres 18.6 ngoài PATH. |
+| PostgreSQL tại 127.0.0.1:5432 | NOT_READY | pg_isready exit 2, no response; chưa kiểm thử xác thực/database. Không chặn hoàn thành việc kiểm kê. |
+| Docker, Flutter/Dart | UNAVAILABLE trong phạm vi tra cứu | Không tìm thấy lệnh/binaries tương ứng; không chạy doctor hoặc container. |
+| Android SDK/Java | PASS một phần | ADB và Java version chạy được; thiếu command-line tools/biến SDK; chưa build Android. |
+| Windows build tools | PASS một phần | Có Visual Studio/MSBuild; chưa tìm thấy workload C++, MSVC, CMake và Windows SDK dùng được. |
+| CIM/service status | BLOCKED_EXTERNAL | Phiên không có quyền truy vấn; không nâng quyền, không sửa hệ thống. |
+| Tài liệu đủ 26 nhiệm vụ, 01–25 đều TODO | PASS | Kiểm tra bằng Node.js đọc bảng và đối chiếu danh sách ID/tên/phụ thuộc với bộ prompt. |
+| File mới UTF-8, liên kết Markdown cục bộ | PASS | Node.js đọc UTF-8 nghiêm ngặt và kiểm tra đích liên kết. |
+| Hai tài liệu đầu vào không thay đổi | PASS | SHA-256 khớp cả hai giá trị gốc lưu trong ENVIRONMENT.md. |
+| Giữ đúng phạm vi | PASS | Sau thay đổi chỉ thêm ba file docs; không tạo apps/package.json/pubspec.yaml/.git/.env/cloud config. |
+| Build/test ứng dụng hoặc tích hợp cloud | NOT_RUN | Chưa có ứng dụng; ngoài phạm vi nhiệm vụ 00. |
+
+`PASS` trong bảng này là kết quả kiểm tra kiểm kê/tài liệu, không phải pass nghiệm thu sản phẩm. Các công cụ thiếu và probe không phản hồi được ghi như kết quả thực tế, không che bằng mock.
+
+### Phụ thuộc còn chặn các phần tiếp theo
+
+| Phần | Hiện trạng | Việc cần giải quyết ở nhiệm vụ thích hợp |
+|---|---|---|
+| Kết nối DB ở 01 | PostgreSQL binary có sẵn nhưng endpoint mặc định không phản hồi; chưa có cấu hình DB dev được xác nhận. | Kiểm tra endpoint/database/tài khoản dev riêng; xác minh kết nối/UTF-8. Không ghi credentials vào tài liệu. |
+| Docker local ở 01 nếu dùng | Chưa tìm được client/engine/Compose. | Xác minh hoặc chuẩn bị công cụ; có thể tiếp tục theo nhánh PostgreSQL native khi endpoint sẵn sàng. |
+| Dependency backend 01 | Có Node/npm, chưa chọn phiên bản Nest/ORM, chưa thử registry. | Đối chiếu tài liệu chính thức và khóa phiên bản tương thích; báo riêng nếu bị hạn chế tải dependency. |
+| Client từ 04 | Chưa tìm thấy Flutter/Dart. | Chuẩn bị Flutter/Dart và chạy doctor/kiểm tra nền tảng trước khi báo client chạy. |
+| Android/Windows build | Thiếu hoặc chưa xác minh command-line tools, cấu hình SDK, toolchain C++/Windows SDK. | Hoàn thiện khi làm client/build; không chặn backend. |
+| Auth/quyền chat/username/ảnh/thu hồi | Nhiều đề xuất chưa được duyệt. | Xem ID và thời điểm chốt trong DECISIONS.md; không tự biến đề xuất thành quy tắc. |
+| Provider thật và staging | Chưa có bằng chứng cấu hình dịch vụ/ngân sách/quyền. | Chỉ kiểm chứng thật khi đủ điều kiện theo prompt tương ứng. |
+| iOS/macOS và nền tảng khác | Chưa có môi trường/thiết bị được xác minh. | Ghi rõ chưa build, chuẩn bị và kiểm thử ở nhiệm vụ phù hợp. |
+
+### Bước tiếp theo được phép khi có yêu cầu mới
+
+Nhiệm vụ 01 có thể bắt đầu **phần khung backend và cấu hình local**. Chưa thể hứa nghiệm thu toàn bộ 01 do phần kết nối database còn thiếu điều kiện. Chưa thực hiện bất kỳ phần nào của 01 trong lượt này; không tự cài công cụ, tạo ứng dụng hoặc cấu hình cloud.
+
+## Nhiệm vụ 01 — Khung backend và môi trường local
+
+- Trạng thái cuối: **DONE_VERIFIED** (local). Các kết quả BLOCKED_EXTERNAL dưới đây là lịch sử; xem mục nghiệm thu cuối file cho bằng chứng hiện tại.
+- File chính: package.json, apps/api/package.json, apps/api/tsconfig.json, apps/api/src, apps/api/test, scripts/local-postgres.mjs, .env.example, .gitignore, docs/LOCAL_DEVELOPMENT.md và reports/01_BACKEND_REPORT.md.
+- NestJS 12.8.0 ESM, TypeORM 1.1.4 + pg 8.23.1; dependency trực tiếp khai báo exact. Node 26.14.0/npm 11.21.3; đã tra metadata/release chính thức. Chưa có lockfile vì npm install ENOTFOUND; không bịa kết quả resolver.
+- Đã viết cấu hình fail-closed, CORS allowlist, lỗi an toàn, health/live/ready, DataSource và migration CLI tắt auto-sync/drop/auto-run. Chưa có auth/chat hoặc schema nghiệp vụ.
+- npm test: **23/23 PASS**, exit 0; kiểm tra logic độc lập bằng Node. Không đồng nghĩa Nest/TypeORM đã chạy.
+- PostgreSQL 18.6: tạo cluster riêng .local/postgres/data ở loopback 15432, chạy psql thật và kiểm tra UTF8 thành công. Mật khẩu ngẫu nhiên nằm trong file riêng được gitignore, không in ra báo cáo. Cluster/dữ liệu có sẵn trên máy giữ nguyên.
+- Vòng đời start → check → stop trong cùng phiên: exit 0/0/0; .env cũ và dữ liệu được giữ nguyên, cluster riêng dừng sạch. Server không tồn tại xuyên phiên công cụ, nên không báo còn chạy nền sau bàn giao.
+- npm run build: exit 1, tsc chưa có vì chưa cài được dependency. npm run test:e2e: exit 1, loader thiếu dist/application.js; chưa có kết quả HTTP thật.
+- README sản phẩm được để cuối theo W03; hướng dẫn cài/chạy/build/test nằm trong LOCAL_DEVELOPMENT.md.
+- Điều kiện tiếp tục: npm registry truy cập được → cài dependency/sinh lockfile → build → HTTP e2e và db:check/DB smoke qua TypeORM. Phải kiểm tra lại trước khi cho 01 hoàn tất hoặc chuyển 02.
+- Chi tiết lệnh/kết quả và giới hạn: [báo cáo backend](../reports/01_BACKEND_REPORT.md), [hướng dẫn local](LOCAL_DEVELOPMENT.md).
+- Commit/push 01: đã chuẩn bị 26 file mã/cấu hình mẫu/hướng dẫn chung, giữ local tài liệu nguồn và ghi nhận riêng. Lần create_file .gitignore qua GitHub connector trả **403 Resource not accessible by integration**. Chưa có commit SHA/push; cần quyền ghi của integration. Không thử vượt giới hạn bằng cách khác.
+- Kiểm tra cuối thấy .git mới xuất hiện; Git local từ chối do dubious ownership. Giữ nguyên metadata này, không đổi safe.directory toàn máy; chưa xác minh branch/remote/lịch sử local hiện tại.
+
+## Mẫu ghi nhận cho nhiệm vụ được giao sau này
+
+Áp dụng W01–W03 trong DECISIONS.md: sau mỗi phần phải kiểm tra, cập nhật tiến độ, báo kết quả để người dùng tự push. Nếu không commit local được thì báo các thay đổi chưa commit. README để cuối, tập trung hoạt động và cách sử dụng app. Không tự chuyển nhiệm vụ.
+
+Không tự push hoặc ghi remote qua GitHub connector. Giữ lỗi Git trước đây dưới dạng lịch sử; việc push không phải tiêu chí nghiệm thu chức năng.
+
+## Đồng bộ GitHub sau nhiệm vụ 00
+
+- Trạng thái đồng bộ tài liệu nguồn tại thời điểm 00: **BLOCKED_EXTERNAL**; nhiệm vụ 00 vẫn **DONE_LOCAL**. Bảng tiến độ đầu file phản ánh trạng thái hiện tại của 01–25.
+- Repository đã xác minh: `ngdyyy06/Translated_App`, public, nhánh mặc định main, kết nối có quyền push. Lúc kiểm tra refs trước ghi, repository trống (API 409).
+- Đã chuẩn bị năm file local: hai tài liệu nguồn ở thư mục gốc và ba tài liệu docs. Chưa làm README, chưa tạo ứng dụng.
+- Kiểm tra trước đồng bộ: SHA-256 hai nguồn giữ nguyên; bảng 26 nhiệm vụ khớp ID/tên/phụ thuộc; chỉ 00 DONE_LOCAL; W01–W03 được ghi nhận; UTF-8 và liên kết cục bộ hợp lệ.
+- Lần tạo commit đầu qua GitHub connector (`create_file` cho bản kế hoạch) bị cơ chế xét duyệt tự động từ chối: repository công khai, trong khi tài liệu có thông tin cá nhân/đường dẫn máy và chi tiết dự án; chỉ dẫn push hiện có chưa được xét duyệt là cho phép công khai toàn bộ tài liệu nguồn. Không có commit SHA thành công và chưa có file nào được đẩy trong lượt này.
+- Không thử công cụ khác hoặc cách ghi gián tiếp để vượt từ chối. Cần người dùng xác nhận công khai toàn bộ năm file trên, hoặc chọn chỉ công khai code/tài liệu đã lược bỏ thông tin riêng. Các file local đã chuẩn bị được giữ nguyên để review.
+- Sau khi phạm vi công khai được giải quyết, tiếp tục đồng bộ kết quả 00 và kiểm tra ref/nội dung remote. Yêu cầu mới đã cho phép thực hiện 01, không thay thế việc xác nhận công khai tài liệu nguồn.
+
+- ID / trạng thái / ngày cập nhật.
+- Phạm vi đã thực hiện và file chính.
+- Lệnh đã chạy, exit code/kết quả và môi trường/provider sử dụng.
+- Tiêu chí đạt/chưa đạt; phân biệt mock/local với dịch vụ thật.
+- Phần chưa kiểm chứng, blocker và quyết định liên quan.
+- Bước tiếp theo trong phạm vi người dùng đã giao.
+
+## Nhật ký
+
+| Ngày | Nhiệm vụ | Thay đổi |
+|---|---|---|
+| 31/12/2026 | 00 | TODO → IN_PROGRESS → DONE_LOCAL sau kiểm kê và kiểm tra tài liệu. Các nhiệm vụ 01–25 giữ TODO. |
+| 31/12/2026 | Git/README | Ghi quy trình commit/push và README; đồng bộ GitHub BLOCKED_EXTERNAL do xét duyệt tự động từ chối công khai tài liệu nguồn. Chưa có commit remote. |
+
+| 31/12/2026 | 01 | IN_PROGRESS → BLOCKED_EXTERNAL: code khung và 23 unit test đã có; PostgreSQL native SQL/UTF8 đạt; chờ dependency/lockfile/build/HTTP thật. Chưa làm 02. |
+| 31/12/2026 | Git 01 | Công khai riêng mã nguồn/hướng dẫn chung bị GitHub API từ chối 403 cho integration; chưa có commit/push. Tài liệu nguồn vẫn local. |
+
+## Sửa lỗi tiếp nhiệm vụ 01 — 31/12/2026
+
+- Chẩn đoán gốc: Resolve-DnsName registry.npmjs.org/github.com đều Access is denied; npm ping ENOTFOUND. Không đổi DNS hoặc cấu hình hệ thống; thiếu tsc/dist là hệ quả cài dependency thất bại.
+- Thêm scripts/toolchain.mjs và pre-hook cho build/start/e2e/db:check: báo thiếu dependency, lockfile và build trước khi gọi compiler/loader. Thêm npm run doctor.
+- Sửa main.ts giữ tên trường cấu hình sai khi thông báo an toàn, không lộ giá trị.
+- Thêm scripts/project-git.mjs: safe.directory đúng thư mục và chỉ phạm vi tiến trình. Git status đã chạy được: main, chưa có commit, chưa cấu hình origin. Không thay Git config toàn máy.
+- Thử git add đúng tập mã/hướng dẫn: bị từ chối tạo .git/index.lock (Permission denied). Chưa stage/commit/push; GitHub integration 403 vẫn là blocker riêng.
+- Thêm scripts/verify-local.mjs gom build/unit/DB/HTTP cùng phiên và dừng cluster trong finally; chỉ dùng database riêng đã xác minh từ .env. Pipeline hiện dừng trước build vì thiếu dependency.
+- npm test: 28/28 PASS, exit 0. doctor/prebuild/pretest:e2e báo đúng thiếu 9 package và lockfile; không báo TypeScript/Nest đã chạy.
+- Trạng thái 01 vẫn BLOCKED_EXTERNAL. Các nhiệm vụ 02–25 vẫn TODO; README vẫn để cuối. Chi tiết tại ../reports/01_BACKEND_REPORT.md.
+
+Cập nhật kiểm tra Git cuối lượt sửa lỗi: local main/origin/main và GitHub refs/heads/main cùng commit nền c573c41956daccafd90966e2b1430ba7c853df38 (Initialize Translated App); origin đã cấu hình đúng. Metadata thay đổi trong lúc thực hiện; không phải commit do phiên này tạo. Giữ nguyên commit nền; các sửa lỗi mới chưa commit vì git add đã bị từ chối ghi .git/index.lock.
+
+## Kiểm tra lại sau khi kết nối máy — 31/12/2026
+
+- Quy trình W02 mới: người dùng tự push; không tự ghi remote.
+- Đã kết nối lại workspace, Git local sạch tại commit 742aa9b trước lần cập nhật này.
+- DNS registry.npmjs.org vẫn Access is denied; npm ping vẫn ENOTFOUND. Cache npm thông thường có một số phiên bản pg và @types/node nhưng thiếu NestJS/TypeORM; dự án vẫn không có node_modules và package-lock.json.
+- npm test: 28/28 PASS. PostgreSQL native: start, truy vấn SQL/UTF8, check, stop trong cùng phiên đều thành công; giữ nguyên .env và dữ liệu.
+- Đã yêu cầu người dùng chạy npm install --ignore-scripts trong terminal của họ. Chưa thể xác minh build/Nest HTTP/TypeORM cho đến khi cài thành công. Trạng thái 01 vẫn BLOCKED_EXTERNAL, không làm 02.
+
+## Nghiệm thu Prompt 01 — 31/12/2026
+
+- Người dùng đã chạy npm install --ignore-scripts thành công (139 package); package-lock.json thật đã được sinh. npm run doctor và npm ls --all đều exit 0.
+- npm run build exit 0, không có lỗi TypeScript. Dấu hiệu lỗi tsconfig trong IDE lúc thiếu dependency không tái hiện ở trình biên dịch dự án.
+- Lần verify:local đầu sau cài đặt: unit 28/28, TypeORM kết nối PostgreSQL UTF8 thành công; HTTP e2e 1/2 vì health.test.mjs tìm .env cao hơn thư mục gốc một cấp.
+- Sửa apps/api/test/e2e/health.test.mjs từ ../../../../../.env thành ../../../../.env. Chạy lại verify:local exit 0; 28/28 unit và 2/2 e2e đạt, bao gồm readiness thật và liveness/CORS/lỗi/DB-down.
+- Chạy entry point apps/api/dist/main.js với PostgreSQL riêng và cổng test loopback: /health, /health/live, /health/ready đều HTTP 200. Kiểm tra xong đã dừng API/cluster, dữ liệu và .env giữ nguyên.
+- .env và .local không được theo dõi bởi Git; package-lock.json và bản sửa test/hướng dẫn cần người dùng commit/push. Không tự push.
+- 01 chuyển DONE_VERIFIED (local); không khẳng định đã triển khai production/cloud. 02–25 vẫn TODO; README để cuối. Không còn blocker kỹ thuật trong phạm vi nghiệm thu 01.
+
+## Nhiệm vụ 02 — Database và migration (31/12/2026)
+
+- Trạng thái: IN_PROGRESS → DONE_VERIFIED. Migration apps/api/src/database/migrations/1798675200000-InitialChatSchema.ts tạo 17 bảng nghiệp vụ với PK/FK, CHECK, UNIQUE, chỉ mục, trigger sequence/snapshot/receipt. TypeORM SQL migration, PostgreSQL 18+ để chuẩn hóa Unicode. Không thêm dependency.
+- File chính: migration, apps/api/test/database/seed.mjs, scripts/test-database.mjs, docs/DATA_MODEL.md, package.json (db:test).
+- Npm run db:test: 13/13 PASS, exit 0 sau sửa kỳ vọng số bảng từ 16 thành 17 và bổ sung kiểm tra khóa/receipt. Migration chạy từ database rỗng, rerun không lặp, seed giả, tranh chấp, FK, rollback, down/up; PostgreSQL 18.6 UTF8/UTC thật.
+- Npm run verify:local: PASS exit 0, build, 28/28 unit, 2/2 e2e, TypeORM/psql. Cluster riêng dừng sạch, database test ngẫu nhiên do lệnh tạo đã xóa; database phát triển và .env giữ nguyên. Không chạy schema/seed trên dữ liệu thật hoặc tự migrate database phát triển.
+- Các quyết định sản phẩm còn mở giữ nguyên, không chọn nhà cung cấp, quota, chính sách xóa, giới hạn username/ảnh chính thức. Chi tiết ở DATA_MODEL.md. Chưa triển khai auth/API/chat/worker.
+- Yêu cầu bàn giao mới: xuất schema.sql và ERD đầy đủ khi toàn dự án hoàn chỉnh; DATA_MODEL.md là sơ đồ nội bộ theo Prompt 02. Người dùng tự commit/push. 03–25 vẫn TODO.
+
+## Tổ chức báo cáo (31/12/2026)
+
+Các mốc đã chốt: [00 — kiểm kê](../reports/00_PROJECT_AUDIT.md), [01 — backend](../reports/01_BACKEND_REPORT.md), [02 — database](../reports/02_DATABASE_REPORT.md). Quy ước W05: báo cáo hoàn chỉnh vào reports/, không tạo bản báo cáo riêng cho thay đổi nhỏ hay tài liệu đang phát triển. Giữ tài liệu sống trong docs/. Đây chỉ là sắp xếp tài liệu; không thay đổi kết quả nghiệm thu, không bắt đầu 03.
+
+## Nhiệm vụ 03 — Hợp đồng API và sự kiện (31/12/2026)
+
+- IN_PROGRESS → DONE_VERIFIED (tài liệu và test hợp đồng local). docs/API_CONTRACT.md: 50 route thiết kế, quy ước UUID/decimal bigint UTC, quyền, lỗi, snapshot và DTO; docs/REALTIME_CONTRACT.md: 7 event, delivery/reconnect, invalidation, cursor và version. CORE/PROPOSAL/GAP phân biệt rõ.
+- contracts/v1/types.ts, examples.ts, typechecks.ts, contract.test.mjs; 18 JSON fixture giả trong hai tài liệu, TypeScript và 5 kiểm tra kiểu âm, 11/11 contract test. Lệnh npm run test:contracts exit 0, không thêm dependency.
+- Hồi quy npm run db:test 13/13 pass; npm run verify:local exit 0 build, 28/28 unit, 2/2 HTTP e2e; PostgreSQL 18.6 real test DB dọn riêng, .env/dữ liệu phát triển giữ nguyên.
+- Kiểm tra ví dụ/DTO với bất biến schema 02; domain endpoint/Socket.IO chưa triển khai/chưa kiểm thử runtime. GAP message_version, durable feed/cursor scope account, outbox không ràng buộc conversation và payload/version phải xử lý ở 09–10. P01/P02/P03/P04/P05/P06/P07/P09 và các quyết định O vẫn chưa chốt, chỉ có hợp đồng điều kiện, không tự áp policy. 05–06 xác minh auth provider, 08 hỏi quyền liên hệ, 19–21 hide/retention/xóa.
+- Báo cáo đã chốt: [03 — API/realtime](../reports/03_API_REALTIME_REPORT.md). Không tạo báo cáo nhỏ riêng; tài liệu hợp đồng vẫn là tài liệu sống trong docs/. Schema.sql/ERD cuối dự án. Người dùng tự commit/push. Không làm 04.
+
+## Nhiệm vụ 04 — Khung Flutter và bộ ngôn ngữ (01/01/2027)
+
+- Trạng thái **IN_PROGRESS → DONE_VERIFIED**, phạm vi local UI/demo và bản build web trên Chrome. Người dùng đã duyệt `docs/design/home-approved-dark.png`; cho phép tải công cụ thiếu vào ổ D. Không bắt đầu 05.
+- File chính: `apps/client` (app/router/controller, core config/network/theme/widgets, home/chat/auth/people/profile/settings, ARB/generated, test và platform scaffold), `scripts/client-flutter.ps1`, `docs/CLIENT_DEVELOPMENT.md`, `reports/04_FLUTTER_FOUNDATION_REPORT.md`, ảnh screenshot trong `reports/assets/`.
+- Flutter 3.50.4/Dart 3.14.4, framework ref `fd84ba6db81a704a5cc59ea539c3ecc244c930b3`; SDK `.local/toolchains/flutter`, cache `.local/pub-cache` trên D. `pub get` exit 0 sinh lockfile, không đổi PATH/máy. SDK zip endpoint thử không tải được; clone official stable và bootstrap SDK đã thành công.
+- `gen-l10n` exit 0; format cuối 23 file, 0 thay đổi, exit 0; analyze cuối không issue, exit 0; test cuối **14/14 PASS**, exit 0; build web debug, tài nguyên engine local, exit 0. Các lần lỗi import/material/layout trước đó đã sửa và chạy lại.
+- Playwright CLI mở bản build local trong Chrome: chụp 1440×1000 và 390×1100, chuyển vi/en/ja giữ nội dung tin, mở messages/chat/xem bản gốc, draft, xác nhận logout, Back guard về login, onboarding demo về home. Console bản build 0 errors/0 warnings. Lần tìm text Nhật bằng DOM text timeout vì Flutter gộp nó vào semantic group; đổi locator theo snapshot xác nhận nội dung đã hiển thị, không sửa app để che lỗi.
+- `flutter test --platform chrome` **BLOCKED_EXTERNAL** tại runner: diagnostic `Iframe JS Execution Stalled`; không có kết quả pass. Dừng đúng runner/tiến trình con. Không xác định chắc lỗi SDK; runtime bản build Chrome kiểm tra độc lập vẫn đạt.
+- Android thiếu cmdline-tools và license status chưa rõ; Windows thiếu MSVC/CMake/Windows SDK; iOS/macOS/Linux chưa build. Scaffold không được tính là hỗ trợ native. Không cài workload toàn máy hoặc chấp nhận license thay người dùng.
+- Login Google/phone, follow, gửi tin/ảnh và dịch thật chưa tích hợp. Chỉ profile/search/draft/locale/theme trong RAM của demo; production không dùng repo giả. Thu hồi phiên thật, dọn DOM/browser cache, cách ly tài khoản và offline chưa nghiệm thu; font CJK web có thể tải fallback CDN. Không dùng dữ liệu thật.
+- Không sửa backend/schema, không chạy migration/seed/database hoặc provider trả phí. Không chạy lại backend suite vì không đổi backend. `git diff --check` đạt; chỉ thêm ignore Playwright artifact vào `.gitignore`; không stage/commit/push. Báo cáo đầy đủ ở `reports/04_FLUTTER_FOUNDATION_REPORT.md`.
+- Bước tiếp theo chỉ khi được giao: 05 (provider/auth/session). Các điểm mở về provider/quota/chính sách chưa tự chốt.
+
+## Sửa tiếp 04 — Enter gửi, Shift+Enter xuống dòng (01/01/2027)
+
+- **DONE_VERIFIED — local UI/demo + Chrome bản build**. File chính: `apps/client/lib/features/chat/chat_pages.dart`, `apps/client/test/chat_keyboard_test.dart`, `docs/CLIENT_DEVELOPMENT.md`, quyết định phím trong `docs/DECISIONS.md`.
+- Enter/Enter số dùng cùng handler với nút gửi và action Send của bàn phím mềm; Shift+Enter chèn đúng một newline tại con trỏ/thay vùng chọn. Không kích hoạt gửi khi IME đang ghép chữ, không gửi lặp do key-repeat hoặc bản nháp chỉ có khoảng trắng. Giữ draft khi backend chưa nhận bền vững; app hiện chỉ báo chưa tích hợp như trước.
+- TDD: test mới chạy trước sửa có 4 lỗi đúng hành vi còn thiếu; sau sửa 7/7 test phím đạt. Hồi quy đầy đủ **21/21 PASS**, analyze không issue, format 2 file 0 thay đổi, build web debug exit 0. Không chạy lại Chrome test runner đang có blocker; dùng Playwright CLI với bản build riêng.
+- Chrome/Playwright trên `/#/chat/emma`: Shift+Enter tạo chính xác một newline, Enter hiện phản hồi của handler gửi và không sửa/mất draft; console 0 errors/warnings. Lần locator toast đầu bị strict mode vì có cả toast và aria-live announcement; đổi locator rồi chạy lại đạt, không sửa app để che lỗi.
+- Cập nhật artifact đang phục vụ loopback 8765, không tự tải lại tab của người dùng. Native/IME trên thiết bị thật chưa kiểm chứng; IME ở đây được widget test kiểm tra trạng thái composing. Không đổi backend/database, không provider thật, không commit/push và không bắt đầu 05. Không tạo báo cáo riêng cho sửa nhỏ.
