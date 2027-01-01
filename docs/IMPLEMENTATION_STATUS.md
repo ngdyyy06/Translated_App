@@ -307,3 +307,12 @@ Các mốc đã chốt: [00 — kiểm kê](../reports/00_PROJECT_AUDIT.md), [01
 - Không dependency/migration mới ở 07; dùng generated normalization/unique constraint có sẵn, không rewrite dữ liệu cũ. Chỉ tạo/migrate/seed/drop DB test riêng; cluster được dừng sạch. `.env`/DB phát triển và thay đổi 05–06 đã có được giữ nguyên; không stage/commit/push, không Flutter/provider thật/chi phí cloud.
 - **Giới hạn ngoài phạm vi 07:** public user/search/follow/block API ở 08, avatar ảnh riêng tư, Flutter onboarding/settings và business settings realtime/sync ở bước sau. Google/SMS/callback thật ở 05–06 chưa được nâng trạng thái; không xác nhận app production hoặc native auth. Không xuất schema.sql/ERD cuối dự án.
 - Bàn giao đầy đủ mốc 07 tại reports; không còn policy chặn 07. Dừng sau 07; 08 và các bước tiếp vẫn TODO, chỉ thực hiện khi được giao.
+
+## Đồng bộ GitHub kết quả 05–07 theo yêu cầu người dùng
+
+- **DONE_VERIFIED — 01/01/2027:** người dùng yêu cầu “đẩy lên git”. Đã stage/commit/push mã, migration, lockfile, contracts và tài liệu/báo cáo 05–07, đúng quyền riêng cho lượt này; không tự cấp quyền push cho nhiệm vụ sau hoặc bắt đầu 08.
+- Commit mã/tài liệu: `207548fb1472a8806504a6d1c47491a4ad181183` — `feat(api): add auth sessions, OTP fixtures and account profiles`, 59 file, 2884 insertions/30 deletions. Push `ed47ea0..207548f main -> main` thành công; `git ls-remote origin refs/heads/main` khớp SHA local, working tree sạch sau push mã.
+- Trước commit: fetch xác nhận main/origin/main đồng bộ, quét 59 file thay đổi không có mẫu credential thật; `.env`, `.local` database/SDK/cache, node_modules/build tiếp tục bị bỏ qua. Regex đầu kiểm tra secret trống trong `.env.example` bắt nhầm qua newline; đã kiểm tra lại bằng mẫu giới hạn trên cùng dòng và không có khớp, không sửa/đọc secret thật.
+- Kiểm tra lại `npm test` **31/31**, `npm run test:contracts` **11/11** và `git diff --cached --check` đạt. Các kiểm tra backend/PostgreSQL/auth đầy đủ của mốc 07 vẫn ghi phía trên; không chạy lại provider thật hoặc migration DB phát triển chỉ để push.
+- Push đầu chưa thành công do helper đường dẫn có khoảng trắng bị Git diễn giải sai, không phải lỗi quyền repository. Đã dùng Git Credential Manager có sẵn bằng helper `manager` và PATH chỉ trong tiến trình, push thành công; không đọc/in credential hoặc thay Git config/PATH toàn máy. Không force-push.
+- Bản ghi đồng bộ này được commit/push riêng sau commit mã để giữ bằng chứng kiểm chứng; không thay đổi tính năng hoặc trạng thái phạm vi/provider của 05–07.
