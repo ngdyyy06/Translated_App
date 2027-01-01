@@ -1,10 +1,10 @@
 # Sổ quyết định Translated App
 
-Cập nhật: 31/12/2026 (Asia/Saigon). Nhiệm vụ ghi nhận: 00.
+Cập nhật: 01/01/2027 (Asia/Saigon). Nhiệm vụ ghi nhận hiện tại: 07; giữ nhật ký các nhiệm vụ trước bên dưới.
 
 Tài liệu liên quan: [tiến độ](IMPLEMENTATION_STATUS.md), [môi trường](ENVIRONMENT.md).
 
-Nguồn: `../KE_HOACH_PHAT_TRIEN_TRANSLATED_APP.md` phiên bản 1.0 và quy tắc chung trong `../BO_PROMPT_CODEX_TRANSLATED_APP.md`. Phạm vi lập trình hiện tại vẫn chỉ nhiệm vụ 00; người dùng bổ sung chỉ dẫn Git và README ngày 31/12/2026 như mục quy trình bên dưới.
+Nguồn: `../KE_HOACH_PHAT_TRIEN_TRANSLATED_APP.md` phiên bản 1.0, quy tắc chung trong `../BO_PROMPT_CODEX_TRANSLATED_APP.md` và xác nhận người dùng ghi theo từng mốc. Phạm vi được giao hiện tại là hoàn chỉnh 07; không tự bắt đầu 08. Chỉ dẫn Git/README và các quyền đồng bộ riêng từng lượt được ghi bên dưới, không tự kế thừa quyền push cho nhiệm vụ mới.
 
 ## Cách đọc trạng thái
 
@@ -38,15 +38,15 @@ Trạng thái quyết định khác với trạng thái nhiệm vụ trong `IMPL
 | C18 | DA_CHOT | Chưa làm chat nhóm, gọi thoại/video, voice message, story, bảng tin, bot AI, sửa nội dung tin đã gửi, thanh toán hay quảng cáo. | Kế hoạch §4.4; quy tắc chung |
 | C19 | DA_CHOT | Secrets ở backend/secret store; không ghi chat/OTP/token vào log. Thiết kế dịch phía server không quảng bá E2EE. Không tự bật dịch vụ tính phí hoặc công khai sản phẩm. | Kế hoạch §10–11; quy tắc chung |
 
-## Đề xuất cần xác nhận khi đến phần phụ thuộc
+## Theo dõi đề xuất và các mục được xác nhận sau đó
 
 | ID | Trạng thái | Đề xuất trong kế hoạch | Điểm còn phải chốt | Phụ thuộc |
 |---|---|---|---|---|
 | P01 | DE_XUAT | Follow một chiều; follow nhau chat trực tiếp; người lạ vào tin nhắn chờ. | Điều kiện gửi/chấp nhận/từ chối; giới hạn tin chờ; tác động unfollow/block lên quyền liên hệ. | Trước hợp đồng quyền ở 03 và triển khai 08–10/17 |
 | P02 | DE_XUAT | Google **hoặc** số điện thoại, có thể liên kết vào cùng tài khoản. | Xác nhận mỗi phương thức có thể đăng ký độc lập và có hỗ trợ liên kết trong bản đầu. Không suy ra bắt buộc có cả hai. | 03, 05–06, 13 |
-| P03 | DE_XUAT | Username 3–30 ký tự ASCII, chữ thường/số/dấu chấm/gạch dưới; không phân biệt hoa thường; bản đầu chưa cho đổi. | Chốt tập ký tự, độ dài, chuẩn hóa và quyền đổi; yêu cầu duy nhất đã chốt ở C11. | Trước ràng buộc chi tiết 02–03 và chức năng 07 |
-| P04 | DE_XUAT | Mặc định ngôn ngữ giao diện giống ngôn ngữ nhận tin, cho phép thiết kế hai giá trị độc lập. | Quan hệ mặc định và lựa chọn trong UI. Mốc chốt ngôn ngữ mỗi tin đã cố định ở C10. | 03–04, 07, 14 |
-| P05 | DE_XUAT | Hồ sơ có avatar/tên hiển thị/username/tiểu sử; số điện thoại không công khai. | Xác nhận trường và giới hạn nhập; tuyệt đối không tự dịch hồ sơ. | 02–03, 07, 14 |
+| P03 | DA_CHOT | Username 3–30 ký tự ASCII `a-z`, số, dấu chấm/gạch dưới; không phân biệt hoa thường khi tra cứu; bản đầu chưa cho đổi. | Người dùng đồng ý cả ba quy tắc khi tiếp tục 07 ngày 01/01/2027. Raw hợp lệ lưu nguyên văn; uniqueness chuẩn hóa do PostgreSQL. | 07 và các bước dùng username |
+| P04 | DA_CHOT | Hai lựa chọn ngôn ngữ giao diện và nhận tin độc lập, chỉ vi/en/ja; onboarding gửi rõ cả hai. | Người dùng đồng ý ngày 01/01/2027; thay đề xuất mặc định giống nhau. Mốc backend của tin vẫn theo C10. | 07, 13–14 |
+| P05 | DA_CHOT | Tên hiển thị bắt buộc 1–80 Unicode scalar; tiểu sử tùy chọn tối đa 500; lưu nguyên văn hợp lệ, không lộ phone/identity. | Người dùng đồng ý ngày 01/01/2027 cho tên/tiểu sử. Phần avatar vẫn chưa duyệt upload/giới hạn ở 07, chờ phần ảnh riêng tư. | 07, 14; avatar còn phụ thuộc phần ảnh |
 | P06 | DE_XUAT | Hiển thị đang gửi/đã gửi/đã nhận/đã xem; trạng thái dịch riêng. | Xác nhận trải nghiệm hiển thị; ý nghĩa lưu bền vững/receipt vẫn theo kế hoạch. | 03, 09–10, 15 |
 | P07 | DE_XUAT | Trả lời, sao chép, xem bản gốc, xóa phía mình và thu hồi. | Trả lời/xóa/thu hồi cần xác nhận phạm vi; xem bản gốc đã được chốt; không thêm sửa tin. | 03, 15, 19 |
 | P08 | DE_XUAT | Thông báo chỉ hiện người gửi và loại tin, không hiện nội dung. | Chốt preview, lựa chọn riêng tư và nền tảng ưu tiên. | 20 |
@@ -135,3 +135,32 @@ Theo yêu cầu mới của người dùng: gom báo cáo nghiệm thu hoàn ch�
 ## Cho phép đồng bộ GitHub trong lượt này
 
 **DA_CHOT — 01/01/2027:** người dùng yêu cầu đẩy hết dự án lên `https://github.com/ngdyyy06/Translated_App`. Cho phép stage/commit/push các thay đổi hiện tại, kể cả tài liệu nguồn/tiến độ trước đây giữ local; secrets, database, SDK/cache và artifacts local vẫn không đưa lên Git. Chỉ dẫn này áp dụng cho yêu cầu đồng bộ hiện tại, không tự chuyển thành quyền push các nhiệm vụ tương lai. Không force-push hoặc ghi đè lịch sử remote.
+
+## Ghi nhận kỹ thuật nhiệm vụ 05
+
+- Người dùng giao “làm hoàn chỉnh prompt 05”; chỉ triển khai Google verifier/session/guard, không bắt đầu 06 hoặc Flutter login 13. Quyền commit/push của lượt đồng bộ cũ không áp dụng lượt này.
+- **P02/O01 giữ nguyên trạng thái:** đã hỏi việc đăng ký Google/phone độc lập và ưu tiên provider; chưa có xác nhận trong lượt hiện tại. `AUTH_ALLOW_REGISTRATION=false` mặc định, không tự tạo account mới khi chưa được duyệt. Test được bật provisioning riêng trên database giả lập riêng; không coi đó là policy production.
+- **DE_XUAT:** ưu tiên đánh giá Firebase Google/OTP mobile/web, nhưng desktop phải spike browser/callback và điều kiện phát hành; chưa chọn Firebase/Auth0 cho production. Ma trận và nguồn chính thức ở [AUTH_PROVIDER.md](AUTH_PROVIDER.md). Không dùng SDK Windows beta làm nền phát hành.
+- Lựa chọn kỹ thuật độc lập: `google-auth-library` xác minh Google ID token trực tiếp; `jose` quản lý access JWT; refresh opaque từ Node crypto, chỉ lưu SHA-256, history và rotation/replay trong transaction PostgreSQL. Các dependency exact và lockfile thật đã được cài. Google adapter không nhận token Firebase/Auth0, không quyết định provider OTP; cần adapter đúng provider nếu chốt phương án đó.
+- HTTP JSON/Bearer, web chỉ RAM ở phạm vi backend hiện tại; chưa persisted web login hoặc secure storage client. Access 900 giây/refresh 30 ngày là mặc định kỹ thuật cấu hình được, không tự chốt retention/O04. Refresh đồng thời/replay thu hồi session; client phải single-flight và đăng nhập lại nếu mất response rotation.
+- Fake dev/test có secret riêng và namespace identity riêng; production thiếu mode thật/key/client IDs hoặc dùng fake/disabled bị từ chối. Không OAuth project/billing/SMS/cloud thật; credentials/proof thật còn thiếu, không yêu cầu gửi vào prompt.
+- Migration mới chỉ được chạy trên DB test do lệnh tạo; DB phát triển không áp migration/seed. Các đề xuất P01–P11 và quyết định O01–O08 không bị tự chuyển sang DA_CHOT.
+
+## Phạm vi nhiệm vụ 06 được xác nhận
+
+- **DA_CHOT — 01/01/2027:** người dùng giao tiếp Prompt 06 và chọn **“Chỉ hoàn thiện local/test ở bước này; chưa chọn provider thật”**. Đây là phạm vi nghiệm thu 06; không coi thiếu SMS/provider thật là lỗi của mốc local đã được chốt và không tự chọn provider/billing/vùng SMS thật.
+- Có thể triển khai và kiểm thử local login phone, link Google/phone sau proof mới và bảo vệ phương thức cuối theo Prompt 06. Không tự coi phạm vi local này là xác nhận policy đăng ký/liên kết production của P02; `AUTH_ALLOW_REGISTRATION=false`, OTP disabled và quản lý identity tắt mặc định. P02/O01/O03 giữ trạng thái, không hỏi lại quyết định chỉ local/test đã được xác nhận.
+- Cờ `AUTH_IDENTITY_MANAGEMENT_ENABLED=true` và OTP fake chỉ cho development/test ở giai đoạn này; production từ chối cả hai để không tự bật chức năng ngoài phạm vi. Không tích hợp Firebase/Auth0/SMS thật ở 06.
+- Lựa chọn kỹ thuật: `libphonenumber-js@1.13.19` exact/lockfile để chuẩn hóa số quốc tế; provider development không SMS, mã fixture theo số chỉ ở môi trường test private. Challenge/attempt/cooldown/usage/proof use trong PostgreSQL; hạn mức/vùng trong test chỉ là fixture, không quota sản phẩm đã duyệt. Không tự xóa dữ liệu theo retention chưa chốt.
+- Identity lock thống nhất giữa login/link/unlink; unique provider+subject, không merge account, unlink giữ ít nhất một phương thức trong transaction. Session service 05 được tách hàm cấp phiên trong transaction để dùng chung OTP, giữ cơ chế rotation/revoke hiện có. Không thay đổi username/follow/history hoặc bắt đầu Prompt 07.
+
+## Quy tắc hồ sơ/ngôn ngữ được xác nhận cho 07
+
+- **DA_CHOT — 01/01/2027:** người dùng trả lời **“Đồng ý cả ba, tiếp tục làm hoàn chỉnh prompt 07.”** Xác nhận P03: username 3–30 ASCII `a-z`, số, `.`/`_`, tra cứu không phân biệt hoa thường theo normalized column PostgreSQL và chưa cho đổi trong bản đầu. Xác nhận P04: ngôn ngữ giao diện và nhận tin độc lập, chỉ vi/en/ja; không tự mặc định theo nhau. Xác nhận phần tên/tiểu sử P05: tên bắt buộc 1–80 Unicode scalar, bio tùy chọn tối đa 500, giữ nguyên nội dung hợp lệ; avatar chờ phần ảnh riêng tư.
+- Giữ đề xuất cũ ở kế hoạch nguồn dưới dạng lịch sử; bảng P03/P04/P05 ở sổ này phản ánh quyết định mới. Không chuyển P01/P02/P06–P11 hoặc các O sang DA_CHOT.
+- Lựa chọn triển khai: validation API cho policy mới, không viết lại dữ liệu cũ hoặc thay normalization/unique constraint PostgreSQL đã kiểm chứng. Từ chối NUL/surrogate lẻ, không cắt/normalize/trim nội dung hợp lệ; đếm code points thay vì UTF-16 units, phù hợp PostgreSQL UTF8. Chưa thêm constraint giới hạn tên/bio vào SQL để tránh tự áp lại lên dữ liệu lịch sử.
+- Onboarding/profile khóa account và kiểm tra phiên; settings khóa account SHARE rồi settings UPDATE, kiểm tra phiên lại sau mỗi điểm chờ. Cùng row settings SHARE của trigger send tạo mốc snapshot, không sửa tin cũ, không tạo job dịch/outbox. Durable sync event/settings realtime vẫn thuộc 10.
+
+## Cho phép đồng bộ kết quả 05–07 lên GitHub
+
+**DA_CHOT — 01/01/2027:** người dùng yêu cầu “đẩy lên git” sau nghiệm thu 07. Cho phép stage/commit/push các thay đổi hiện tại của 05–07 (mã, migration, lockfile, contracts, hướng dẫn, quyết định, tiến độ và báo cáo) lên repository đã cấu hình `ngdyyy06/Translated_App`, nhánh main. Secrets, database, SDK/cache/build local vẫn bị bỏ qua. Chỉ áp dụng lượt đồng bộ này; không tự cấp quyền push các nhiệm vụ tương lai, không force-push hoặc ghi đè lịch sử remote.

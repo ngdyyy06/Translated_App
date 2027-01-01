@@ -177,3 +177,19 @@ Lệnh đã đạt 13/13. Không tự áp migration/seed vào database phát tri
 ## Hợp đồng API/realtime — Prompt 03
 
 Xem [API_CONTRACT.md](API_CONTRACT.md) và [REALTIME_CONTRACT.md](REALTIME_CONTRACT.md). Kiểm tra DTO TypeScript và ví dụ giả bằng npm run test:contracts (không cần database hoặc provider). Lệnh này không gọi API nghiệp vụ hoặc Socket.IO; các endpoint vẫn thuộc nhiệm vụ sau. Cần bổ sung messageVersion và durable feed/cursor ở 09–10 trước khi phát cập nhật nhiều thiết bị.
+
+## Google và session — Prompt 05
+
+Xem [AUTH_PROVIDER.md](AUTH_PROVIDER.md) cho ma trận provider/nền tảng, điểm P02/O01 cần duyệt và cấu hình private. `.env.example` mặc định `AUTH_MODE=disabled`; không sửa `.env` sẵn có hoặc tự bật fake. Production bắt buộc mode Google thật, session signing secret và OAuth client IDs; không âm thầm chạy fake.
+
+`npm run test:auth` kiểm tra adapter Google bằng SDK thật/certificate local, không kết nối Google mặc định. `npm run db:test` hiện gồm hai migration/18 bảng, HTTP và Socket.IO thực với proof giả có chữ ký trong database test riêng; không migrate DB phát triển. `npm run verify:local` kiểm tra hồi quy foundation/health. Test Google thật opt-in hiện chưa chạy vì thiếu cấu hình/proof được cấp; không tính test certificate local là đăng nhập Google thành công. UI Flutter login/OTP/linking chưa thuộc 05.
+
+## OTP/identity — Prompt 06 chỉ local/test
+
+Theo lựa chọn người dùng, chỉ hoàn thiện local/test, chưa chọn provider thật. Xem [OTP_AND_IDENTITIES.md](OTP_AND_IDENTITIES.md) cho flow, cấu hình private bắt buộc và giới hạn. OTP và quản lý identity tắt mặc định; fake OTP hoặc bật quản lý identity local trong production đều bị từ chối. Không gửi SMS hoặc tự mở đăng ký thật.
+
+`npm run db:test` hiện dùng ba migration/21 bảng và kiểm tra OTP, liên kết, tranh chấp và hạn mức bền vững trên DB riêng; thông số test không là quota production. Không sửa `.env` hoặc chạy migration/seed trên database phát triển. `npm run test:auth` có thêm test cấu hình và chuẩn hóa số; Google smoke thật tiếp tục opt-in. Flutter UI không thay đổi.
+
+## Account/profile/settings — Prompt 07
+
+Xem [ACCOUNT_BACKEND.md](ACCOUNT_BACKEND.md) cho năm route runtime, policy P03/P04/P05 đã được duyệt, giới hạn Unicode, onboarding transaction và row lock/settingsVersion. Không cần dependency/migration mới; sử dụng schema và PostgreSQL normalization/unique constraint hiện có. Auth fixture trong `npm run db:test` chỉ dùng local/test, không thay provider production. Lệnh có thêm account/profile HTTP, username/onboarding concurrency, rollback, privacy, Unicode boundary và snapshot gửi tin cạnh tranh settings; không áp schema/seed vào DB phát triển. Public user/search API, Flutter và ảnh chưa thuộc 07.

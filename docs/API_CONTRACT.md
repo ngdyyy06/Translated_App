@@ -23,14 +23,14 @@ Nghiệp vụ tương lai dùng envelope; health hiện tại giữ response sta
 
 ## 2. Xác thực và phiên
 
-Google/OTP đã chốt; PROPOSAL P02/O01: đăng ký độc lập/liên kết, SDK/provider, callback, thời hạn phiên và refresh transport quyết định ở 05–06. Proof opaque từ flow đã xác minh; không tin email/phone/userId tự khai. SessionResult dự kiến gồm userId, sessionId, accessToken, accessExpiresAt, onboardingRequired, refresh credential theo transport duyệt, không hash/OTP/provider subject.
+Google/OTP đã chốt; P02/O01 vẫn cần xác nhận đăng ký độc lập/liên kết và provider tổng thể. **Cập nhật 05:** sáu route Google/session dưới đây đã có runtime và kiểm thử local; không áp dụng tuyên bố “chưa chạy” ở phần giới thiệu cho riêng các route này. Google adapter hiện nhận Google ID token trực tiếp; chưa nhận Firebase/Auth0 token. `AUTH_ALLOW_REGISTRATION=false` mặc định khi P02 chưa chốt. Proof từ flow đã xác minh; không tin email/phone/userId tự khai. `SessionResult={userId,sessionId,accessToken,accessExpiresAt,refreshToken,refreshExpiresAt,onboardingRequired}`; không hash/provider subject. Chi tiết [AUTH_PROVIDER.md](AUTH_PROVIDER.md).
 
 | Method / route | Request DTO | Response data / điều kiện | Phạm vi |
 |---|---|---|---|
 | POST /v1/auth/google/exchange | {proof,deviceId} | SessionResult; xác minh issuer/audience/expiry theo SDK | 05, P02/O01 |
 | POST /v1/auth/otp/challenges | {phoneNumber,deviceId} | {challengeId,expiresAt,resendAfter}; E.164; không lộ account tồn tại | 06, P02/O01/O03 |
 | POST /v1/auth/otp/verify | {challengeId,code,deviceId} | SessionResult; code string giữ số 0 đầu | 06 |
-| POST /v1/auth/refresh | refresh credential theo transport, deviceId nếu flow yêu cầu | SessionResult; xoay credential; 401 nếu không hợp lệ | 05, PROPOSAL transport |
+| POST /v1/auth/refresh | {refreshToken} trong JSON | SessionResult; xoay credential nguyên tử; 401 nếu không hợp lệ/replay | 05 runtime local |
 | POST /v1/auth/logout | {} | {revoked:true}; thu hồi phiên hiện tại | 05 |
 | GET /v1/me/sessions | cursor,limit | Page<{id,deviceId,createdAt,expiresAt,revokedAt}> của mình | 05 |
 | DELETE /v1/me/sessions/{sessionId} | none | {sessionId,revoked:true}; chỉ phiên mình, idempotent | 05 |
@@ -40,24 +40,34 @@ Google/OTP đã chốt; PROPOSAL P02/O01: đăng ký độc lập/liên kết, S
 | POST /v1/me/identities/phone/verify | {challengeId,code} | {identityId,provider}; không dùng challenge login để link | 06,P02 |
 | DELETE /v1/me/identities/{identityId} | none | {identityId,removed:true}; không gỡ phương thức cuối | 06,P02 |
 
-Unique provider + provider_subject; link transaction, identity của account khác 409, không tự gộp. OTP hạn dùng/giới hạn thử/gửi lại/chi phí cấu hình O03, không SMS thật khi chưa xác nhận. GAP: challenge/rotation history chưa có, tùy SDK/storage 05–06. Hash refresh lưu user_sessions; raw không log. Native body dùng secure storage nếu chọn; web cookie HttpOnly/Secure cần CSRF, origin allowlist và CORS phù hợp nếu chọn; không token localStorage/query theo mặc định. Chưa quyết transport.
+Unique provider + provider_subject; không tự gộp theo email/số điện thoại giống nhau. **Cập nhật 06: người dùng chỉ duyệt local/test, chưa chọn provider thật.** Các route OTP/identity ở bảng trên đã có runtime local opt-in; default OTP disabled và quản lý identity tắt. Production từ chối OTP fake hoặc bật quản lý identity của giai đoạn local này. P02/O01/O03 chưa được tự chốt cho production. 05 đã bổ sung `session_refresh_history` lưu hash đã dùng; raw refresh chỉ ở response cho client, không log/lưu DB. Chi tiết [OTP_AND_IDENTITIES.md](OTP_AND_IDENTITIES.md).
+
+Runtime 05 dùng JSON body cho refresh, Bearer cho access, không cookie ambient. Web chỉ RAM (chưa persisted login); secure storage native sẽ triển khai ở 13/16. Không token qua query/localStorage. Nếu sau này dùng cookie HttpOnly/Secure phải bổ sung CSRF/origin/CORS. POST auth/OTP/link trả 201; GET/DELETE trả 200, đều có envelope. Validation auth trả 400, credential sai/hết hạn/thu hồi trả 401, revoke phiên/identity không thuộc mình trả 404, feature disabled trả 503 sau xác thực nếu route yêu cầu phiên. 06 bổ sung mã lỗi xác định `OTP_INVALID`/`OTP_EXPIRED` (401), `RATE_LIMITED` (429), `IDENTITY_CONFLICT`/`LAST_IDENTITY` (409), không chuyển lỗi tùy ý của SDK vào response. Các mã domain khác ở mục 10 chưa có runtime.
+
+OTP local: phone bắt buộc prefix `+`, chuẩn hóa E.164 bằng `libphonenumber-js/max`, không đoán vùng từ số nội địa, không extension/OCR/dịch hồ sơ. Chỉ vùng và số test được cấu hình riêng; không SMS thật. `code` là string đúng 6 chữ số, UUID challenge do backend tạo. Challenge login gắn deviceId; challenge link gắn userId/sessionId/mục đích, dùng sai route/phiên bị từ chối. Không echo phone/code/provider reference. Hạn dùng/max attempts chụp ở lúc tạo; attempt sai commit, consume thành công và cấp phiên/link cùng transaction. Mã hợp lệ nhưng account bị từ chối đăng nhập vẫn consume; storage error rollback để không mất proof khi chưa cấp phiên. Hết cooldown thì tạo challenge mới bằng POST; không có resend endpoint riêng. Hạn mức phone/device/IP/UTC calendar day lưu PostgreSQL, dự trữ trước provider call; failed/uncertain send giữ usage. Đây là hạn mức test cấu hình, không là chính sách phí SMS production.
+
+Link Google yêu cầu proof đã xác minh mới (iat trong 300 giây); hash proof chỉ dùng link một lần. Conflict không đổi owner/không merge account; link phone conflict consume challenge nhưng trả 409. GET identities không trả subject/phone/email. Unlink khóa identity rồi account, chỉ gỡ identity của mình và giữ ít nhất một identity, kể cả hai request đồng thời. Không đổi username/follow/chat; không tự thu hồi mọi session khi unlink. Muốn kết thúc phiên dùng endpoint session của 05. Client mất response verify/link không retry mù: refresh danh sách identity hoặc đăng nhập lại theo tình trạng, không dùng challenge đã consume.
+
+Exchange chỉ nhận đúng `{proof,deviceId}` (string không rỗng; proof tối đa 16384 code units, deviceId tối đa 256); không nhận userId/email/profile từ client. Refresh token 43 ký tự base64url, không có deviceId trong request; deviceId là nhãn, không là bằng chứng thiết bị. `GET /me/sessions` có limit mặc định 20, tối đa 100; cursor UUID opaque chỉ có ý nghĩa trong query của account hiện tại, sort UUID giảm dần, `Page={items,nextCursor,hasMore}`. Đây là danh sách best-effort khi phiên mới xuất hiện; client reload trang đầu để cập nhật, không suy ra UUID là thời gian. DELETE cùng session của mình idempotent khi actor còn phiên hợp lệ; logout lại bằng credential đã thu hồi trả 401. Replay refresh thu hồi cả session family và commit trước 401; client single-flight refresh, không retry token cũ sau timeout. Cấp phiên chỉ trả response sau transaction commit; lỗi storage rollback cả user/identity/session.
 
 ## 3. Hồ sơ và ngôn ngữ
 
-PublicProfile={id,username,displayName,bio,avatarAvailable}; chỉ account onboarding xong và được phép xem; không phone/identity/session/settings riêng/object key. Hồ sơ nguyên văn; unique username theo PG chuẩn hóa; 512 byte kỹ thuật không phải quy tắc P03 ASCII/3–30/có đổi được; trường/giới hạn P05 chưa chốt.
+PublicProfile={id,username,displayName,bio,avatarAvailable}; chỉ account onboarding xong và được phép xem; không phone/identity/session/settings riêng/object key. Hồ sơ nguyên văn; unique username theo PG chuẩn hóa. **Người dùng đã chốt P03/P04 và phần tên/tiểu sử P05 ngày 01/01/2027:** onboarding username 3–30 ASCII `a-z`, số, `.`/`_`, chưa cho đổi; displayName bắt buộc không rỗng/không toàn whitespace, tối đa 80 Unicode scalar, bio tùy chọn tối đa 500; hai ngôn ngữ độc lập vi/en/ja. Giới hạn SQL 512 byte vẫn là bảo vệ kỹ thuật, không tự đổi/rewrite dữ liệu cũ.
+
+**Cập nhật runtime 07:** `GET /v1/me`, `POST /v1/me/onboarding`, `PATCH /v1/me/profile`, `GET /v1/me/settings`, `PUT /v1/me/settings` đã có runtime và kiểm thử local PostgreSQL. `Me.profile.username` có thể null và `Me.settings=null` trước onboarding; profile/settings mutation cần đủ username/settings, thiếu trả 403 `ONBOARDING_REQUIRED`. Onboarding khóa account, ghi profile/settings atomically, trùng username 409 `USERNAME_TAKEN`, có username hoặc settings sẵn 409 `INVALID_STATE` để không ghi đè dữ liệu cũ. POST trả 201, PATCH/GET/PUT 200. Version cũ hoặc đã đạt trần int64 và muốn đổi trả 409 `SETTINGS_VERSION_CONFLICT`; no-op giữ nguyên cả version/timestamp. Actor từ phiên và được kiểm tra lại sau row lock. Validation/field ngoài DTO 400. Xem [ACCOUNT_BACKEND.md](ACCOUNT_BACKEND.md). Public `/users` và tìm kiếm vẫn thuộc 08, không phải phần đã chạy ở 07.
 
 | Method / route | Request DTO | Response data / quyền | Phạm vi |
 |---|---|---|---|
 | GET /v1/me | none | Me: id,onboardingRequired,profile (username nullable),settings nullable trước onboarding | 07 CORE |
 | POST /v1/me/onboarding | {username,displayName,receiveLanguage,interfaceLanguage} | Me; ghi hồ sơ/settings atomically; 409 nếu đã xong, đọc /me | 07 CORE,P03–P05 |
-| PATCH /v1/me/profile | {displayName?,bio?,username?} | Me; chỉ field được duyệt, username nếu P03 cho đổi | 07,P03/P05 |
+| PATCH /v1/me/profile | {displayName?,bio?}, ít nhất một field | Me; username bất biến; bio null hoặc string | 07 runtime |
 | GET /v1/me/settings | none | UserSettings {receiveLanguage,interfaceLanguage,settingsVersion,updatedAt} | 07 CORE |
 | PUT /v1/me/settings | {receiveLanguage,interfaceLanguage,expectedSettingsVersion} | UserSettings; 409 nếu version cũ | 07 CORE |
 | GET /v1/users/{userId} | none | PublicProfile nếu có quyền | 08 CORE |
 | GET /v1/users?q=...&cursor=...&limit=... | tìm username chuẩn hóa, không phone | Page<PublicProfile> đã lọc | 08 CORE |
 | GET /v1/users/{userId}/avatar-access | none | DownloadGrant nếu avatar được phép; upload chưa duyệt | PROPOSAL P05 |
 
-Hai ngôn ngữ vi/en/ja; mặc định giống nhau P04 chưa chốt; onboarding gửi hai giá trị rõ. Check expectedSettingsVersion và update cùng transaction/row lock; không đổi giá trị thì version không tăng. Snapshot cũ không sửa; offline chỉ hiệu lực sau server commit. Không dịch hồ sơ/tạo job khi đổi settings.
+Hai ngôn ngữ độc lập vi/en/ja, onboarding gửi cả hai rõ ràng, không tự sao chép giá trị. Check expectedSettingsVersion và update cùng transaction/row lock; không đổi giá trị thì version không tăng. Snapshot cũ không sửa; offline chỉ hiệu lực sau server commit. Không dịch hồ sơ/tạo job khi đổi profile/settings. Unicode scalar không phải UTF-16 units hoặc grapheme; giữ nguyên NFD/emoji/whitespace hợp lệ, từ chối NUL/surrogate lẻ. Không trim/normalize hồ sơ hoặc tự sửa username input. Public profile endpoint ở 08 phải dùng cùng whitelist DTO, không thêm phone/identity/private object key.
 
 <!-- fixture: profile -->
 ```json

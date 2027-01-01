@@ -29,6 +29,34 @@ export interface Failure {
 }
 export type Result<T> = Success<T> | Failure;
 
+export interface GoogleExchangeRequest { proof: string; deviceId: string }
+export interface RefreshSessionRequest { refreshToken: string }
+export interface OtpChallengeRequest { phoneNumber: string; deviceId: string }
+export interface OtpChallengeResult { challengeId: UUID; expiresAt: UtcTimestamp; resendAfter: UtcTimestamp }
+export interface OtpVerifyRequest { challengeId: UUID; code: string; deviceId: string }
+export interface PhoneLinkChallengeRequest { phoneNumber: string }
+export interface PhoneLinkVerifyRequest { challengeId: UUID; code: string }
+export interface LinkGoogleRequest { proof: string }
+export interface LinkedIdentity { identityId: UUID; provider: string }
+export interface IdentitySummary extends LinkedIdentity { createdAt: UtcTimestamp }
+export interface UnlinkIdentityResult { identityId: UUID; removed: true }
+export interface SessionResult {
+  userId: UUID;
+  sessionId: UUID;
+  accessToken: string;
+  accessExpiresAt: UtcTimestamp;
+  refreshToken: string;
+  refreshExpiresAt: UtcTimestamp;
+  onboardingRequired: boolean;
+}
+export interface SessionSummary {
+  id: UUID;
+  deviceId: string;
+  createdAt: UtcTimestamp;
+  expiresAt: UtcTimestamp;
+  revokedAt: UtcTimestamp | null;
+}
+
 export interface PublicProfile {
   id: UUID;
   username: string;
@@ -42,6 +70,20 @@ export interface UserSettings {
   settingsVersion: Decimal;
   updatedAt: UtcTimestamp;
 }
+export interface OwnProfile extends Omit<PublicProfile, 'username'> { username: string | null }
+export interface Me {
+  id: UUID;
+  onboardingRequired: boolean;
+  profile: OwnProfile;
+  settings: UserSettings | null;
+}
+export interface OnboardingRequest {
+  username: string;
+  displayName: string;
+  receiveLanguage: Language;
+  interfaceLanguage: Language;
+}
+export interface UpdateProfileRequest { displayName?: string; bio?: string | null }
 export interface UpdateSettingsRequest {
   receiveLanguage: Language;
   interfaceLanguage: Language;

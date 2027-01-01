@@ -1,4 +1,5 @@
-import type { SendTextRequest, TextMessage, UserSettings, UpdateReceiptRequest } from './types.ts';
+import type { SendTextRequest, TextMessage, UserSettings, UpdateReceiptRequest, OtpVerifyRequest, PhoneLinkVerifyRequest } from './types.ts';
+import type { OnboardingRequest, UpdateProfileRequest } from './types.ts';
 import { examples } from './examples.ts';
 
 // Negative compile-time checks: malformed fixtures must not type-check.
@@ -13,3 +14,13 @@ const numericReceipt: UpdateReceiptRequest = { receivedThroughSequence: 42, read
 // @ts-expect-error image cannot be a text message
 const badImage: TextMessage = examples.messagePage.items[0];
 void [forgedSnapshot,forgedSequence,badSettings,numericReceipt,badImage];
+// @ts-expect-error OTP must preserve leading zeroes as a string
+const numericOtp: OtpVerifyRequest = { challengeId: 'test', code: 4321, deviceId: 'device' };
+// @ts-expect-error phone ownership comes from the server-side challenge, never a verify request
+const forgedPhoneLink: PhoneLinkVerifyRequest = { challengeId: 'test', code: 'test', phoneNumber: '+10000000000' };
+void [numericOtp,forgedPhoneLink];
+// @ts-expect-error username is immutable after onboarding
+const renamedProfile: UpdateProfileRequest = { username: 'new_username' };
+// @ts-expect-error account ownership is derived from session
+const forgedOnboarding: OnboardingRequest = { username: 'example', displayName: 'Example', receiveLanguage: 'vi', interfaceLanguage: 'en', userId: 'forged' };
+void [renamedProfile,forgedOnboarding];

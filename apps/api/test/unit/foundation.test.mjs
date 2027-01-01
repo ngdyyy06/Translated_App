@@ -48,7 +48,7 @@ for (const [label, changes, field] of [
 }
 
 test('production requires real database configuration, verified TLS and explicit HTTPS origins', () => {
-  const production = { ...base(), NODE_ENV: 'production', DATABASE_SSL: 'true', CORS_ORIGINS: 'https://app.example.test' };
+  const production = { ...base(), NODE_ENV: 'production', DATABASE_SSL: 'true', CORS_ORIGINS: 'https://app.example.test', AUTH_MODE: 'google', AUTH_SESSION_SECRET: 'a'.repeat(64), GOOGLE_CLIENT_IDS: 'test.apps.googleusercontent.com' };
   assert.equal(parseEnvironment(production).nodeEnv, 'production');
   assert.throws(() => parseEnvironment({ ...production, DATABASE_SSL: 'false' }), /DATABASE_SSL/);
   assert.throws(() => parseEnvironment({ ...production, CORS_ORIGINS: undefined }), /CORS_ORIGINS/);

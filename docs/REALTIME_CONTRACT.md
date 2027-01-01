@@ -1,10 +1,10 @@
 # Hợp đồng realtime và đồng bộ — v1
 
-Thiết kế 1.0, 31/12/2026 — Prompt 03, chưa có gateway runtime. Bám [HTTP API](API_CONTRACT.md), [mô hình dữ liệu](DATA_MODEL.md) và DTO shared ../contracts/v1/types.ts. Socket.IO tối ưu latency, PostgreSQL/HTTP sync là nguồn bền vững.
+Thiết kế 1.0, 31/12/2026 — Prompt 03; cập nhật 05 có gateway **auth/session** runtime, chưa có business events/chat/sync runtime. Bám [HTTP API](API_CONTRACT.md), [mô hình dữ liệu](DATA_MODEL.md) và DTO shared ../contracts/v1/types.ts. Socket.IO tối ưu latency, PostgreSQL/HTTP sync là nguồn bền vững.
 
 ## 1. Auth, quyền và kết nối
 
-- Namespace kỹ thuật dự kiến /chat. accessToken qua handshake auth, không query string/refresh token; WSS production. Xác thực phiên và origin trước xử lý.
+- Namespace runtime /chat ở 05. accessToken qua handshake auth, không query string/refresh token; WSS production. Xác thực phiên và origin trước xử lý. `session.check` phản hồi chính `{userId,sessionId}` qua ACK, không có nội dung chat. Guard kiểm tra DB mỗi packet/event; polling 1 giây phát hiện hết hạn/thu hồi ngoài process (cộng thời gian query), revoke cùng process ngắt ngay sau commit. Business events ở 10 cần kiểm tra quyền/phiên ngay trước phát nội dung; không dựa polling để phát nội dung trái quyền. Xem [AUTH_PROVIDER.md](AUTH_PROVIDER.md).
 - Backend tự ánh xạ phiên→actor→đích user/session/room nội bộ. Không lệnh client join(roomId), subscribe(userId) hoặc gửi tùy ý. Nếu subscription tối ưu được thêm, conversationId chỉ là đề nghị và phải check quyền server.
 - Mỗi event/replay kiểm tra phiên, membership, visibility và policy block/tin chờ giống HTTP. Room không thay quyền. Khi quyền đổi, hủy routing liên quan; invalidation tối thiểu cho actor đã biết hội thoại, không phát nội dung/preview/URL ký khi mất quyền.
 - Hết hạn/thu hồi: dừng phát/xử lý, disconnect, refresh HTTP hoặc login. Logout thiết bị khác phải thu hồi socket đang mở, không chỉ kiểm tra handshake. Control dự kiến session.revoked {sessionId} chỉ cho phiên đó nếu còn kết nối; không dựa việc client chắc chắn nhận.

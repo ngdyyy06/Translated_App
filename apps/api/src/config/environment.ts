@@ -1,3 +1,5 @@
+import { parseAuthConfig } from './auth.ts';
+import type { AuthConfig } from './auth.ts';
 export type Environment = Record<string, string | undefined>;
 
 export interface AppConfig {
@@ -5,6 +7,7 @@ export interface AppConfig {
   readonly host: string;
   readonly port: number;
   readonly corsOrigins: readonly string[];
+  readonly auth: AuthConfig;
   readonly database: {
     readonly url: string;
     readonly ssl: boolean;
@@ -68,6 +71,7 @@ export function parseEnvironment(env: Environment): AppConfig {
     host,
     port: integer(env, 'PORT', 3000, 1, 65535),
     corsOrigins: Object.freeze([...new Set(origins)]),
+    auth: parseAuthConfig(env, nodeEnv === 'production'),
     database: Object.freeze({
       url,
       ssl: ssl === 'true',

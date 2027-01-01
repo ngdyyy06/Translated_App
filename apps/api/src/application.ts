@@ -7,6 +7,7 @@ import { AppModule } from './app.module.js';
 import type { AppConfig } from './config/environment.js';
 import { corsOptions } from './config/cors.js';
 import { HttpExceptionFilter } from './common/http-exception.filter.js';
+import { AuthSocketAdapter } from './auth/socket-adapter.js';
 
 export async function createApplication(config: AppConfig, log = true) {
   const app = await NestFactory.create(AppModule.register(config), new ExpressAdapter(), {
@@ -21,6 +22,7 @@ export async function createApplication(config: AppConfig, log = true) {
   });
   app.useBodyParser('json', { limit: '64kb' });
   app.enableCors(corsOptions(config));
+  app.useWebSocketAdapter(new AuthSocketAdapter(app, config.corsOrigins));
   app.useGlobalFilters(new HttpExceptionFilter(app.get(HttpAdapterHost)));
   return app;
 }

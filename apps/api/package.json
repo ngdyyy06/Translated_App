@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=26.14.0 <27" },
+  "engines": {
+    "node": ">=26.14.0 <27"
+  },
   "scripts": {
     "build": "tsc --project tsconfig.json",
     "build:watch": "tsc --project tsconfig.json --watch",
@@ -17,13 +19,20 @@
     "@nestjs/common": "12.8.0",
     "@nestjs/core": "12.8.0",
     "@nestjs/platform-express": "12.8.0",
+    "@nestjs/platform-socket.io": "12.8.0",
+    "@nestjs/websockets": "12.8.0",
+    "google-auth-library": "11.4.1",
+    "jose": "6.3.1",
+    "libphonenumber-js": "1.13.19",
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
+    "socket.io": "4.8.4",
     "typeorm": "1.1.4"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "socket.io-client": "4.8.4",
     "typescript": "6.0.3"
   }
 }

@@ -9,6 +9,10 @@ import { fileURLToPath } from 'node:url';
 import { parseEnvironment } from '../apps/api/dist/config/environment.js';
 import { databaseOptions } from '../apps/api/dist/database/options.js';
 import { seedTestDatabase } from '../apps/api/test/database/seed.mjs';
+import { checkAuth } from '../apps/api/test/database/auth.mjs';
+import { checkOtp } from '../apps/api/test/database/otp.mjs';
+import { checkAccount } from '../apps/api/test/database/account.mjs';
+import { checkProfiles } from '../apps/api/test/database/profile.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const data = path.join(root,'.local','postgres','data');
@@ -71,17 +75,21 @@ try {
   await checkIdentity(test,database);
   stage='initial migration';
   const migrations=await test.runMigrations({transaction:'all'});
-  assert.equal(migrations.length,1);
+  assert.equal(migrations.length,3);
   assert.equal((await test.runMigrations({transaction:'all'})).length,0);
   console.log('PASS migration from empty database and repeat without duplicate');
   passed++;
   stage='seed';
   const {a,b,c,conversation,message}=await seedTestDatabase(test,database);
   const q=(sql,params=[])=>test.query(sql,params);
-  await check('17 business tables and UTF8/UTC',async()=>{
+  await check('auth HTTP/socket, identity concurrency, refresh replay and revocation on real PostgreSQL', async()=>checkAuth(test, parseEnvironment({NODE_ENV:'test',DATABASE_URL:test.options.url,DATABASE_TIMEOUT_MS:'10000'})));
+  await check('OTP and identity linking, durable limits and concurrent unlink', async()=>checkOtp(test, parseEnvironment({NODE_ENV:'test',DATABASE_URL:test.options.url,DATABASE_TIMEOUT_MS:'10000'})));
+  await check('account/profile/settings HTTP, Unicode and concurrent versions', async()=>checkAccount(test, parseEnvironment({NODE_ENV:'test',DATABASE_URL:test.options.url,DATABASE_TIMEOUT_MS:'10000'})));
+  await check('onboarding/profile policy, username races and atomic storage', async()=>checkProfiles(test, parseEnvironment({NODE_ENV:'test',DATABASE_URL:test.options.url,DATABASE_TIMEOUT_MS:'10000'})));
+  await check('21 business tables and UTF8/UTC',async()=>{
     const tables=await q("SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename<>'app_migrations'");
     assert.deepEqual(tables.map(row=>row.tablename).sort(), [
-      'users','user_settings','auth_identities','user_sessions','follows','blocks',
+      'users','user_settings','auth_identities','user_sessions','session_refresh_history','auth_otp_challenges','auth_otp_usage','auth_identity_proof_uses','follows','blocks',
       'conversations','conversation_members','messages','message_translations','attachments',
       'message_receipts','device_tokens','translation_jobs','outbox_events','usage_counters','reports'
     ].sort());
@@ -197,7 +205,12 @@ try {
   if(failures===0) {
     stage='test-only rollback and rebuild';
     await test.undoLastMigration({transaction:'all'});
-    assert.equal((await test.runMigrations({transaction:'all'})).length,1);
+    assert.equal((await q("SELECT to_regclass('public.auth_otp_challenges') AS name"))[0].name,null);
+    await test.undoLastMigration({transaction:'all'});
+    assert.equal((await q("SELECT to_regclass('public.session_refresh_history') AS name"))[0].name,null);
+    await test.undoLastMigration({transaction:'all'});
+    assert.equal((await q("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname='public' AND tablename<>'app_migrations'"))[0].n,0);
+    assert.equal((await test.runMigrations({transaction:'all'})).length,3);
     console.log('PASS test-only migration rollback and rebuild'); passed++;
   }
 } catch(error) {

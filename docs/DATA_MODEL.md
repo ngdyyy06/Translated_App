@@ -10,6 +10,10 @@ Trạng thái: đã kiểm thử trên PostgreSQL 18.6 UTF-8, timezone UTC, Type
 | user_settings | PK user_id; receive_language và interface_language riêng, version tăng khi thay đổi. |
 | auth_identities | UUID; provider + provider_subject duy nhất; chưa chọn nhà cung cấp. |
 | user_sessions | UUID; user, device, hash refresh token, hết hạn/thu hồi. |
+| session_refresh_history | Thêm ở 05: hash refresh đã dùng (PK), session FK, consumed_at; phát hiện replay và thu hồi family. |
+| auth_otp_challenges | Thêm ở 06 local/test: purpose, user/session/device binding, số private, provider reference private, expiry/cooldown, attempt snapshot và consume. |
+| auth_otp_usage | Thêm ở 06: counter theo scope/window UTC; scope phone/device/IP dùng HMAC, global counter không cần account. |
+| auth_identity_proof_uses | Thêm ở 06: hash Google proof đã dùng link, user FK và consumed_at; không lưu raw proof. |
 | follows | PK follower_id + followed_id, không tự follow. |
 | blocks | PK blocker_id + blocked_id, không tự block. |
 | conversations | UUID; cặp UUID user_low < user_high duy nhất; counter last_sequence. |
@@ -24,7 +28,9 @@ Trạng thái: đã kiểm thử trên PostgreSQL 18.6 UTF-8, timezone UTC, Type
 | usage_counters | PK user_id + metric + period_start; used không âm, period_end hợp lệ. |
 | reports | UUID; reporter, người hoặc tin bị báo cáo, lý do và trạng thái xử lý. |
 
-Ngoài 17 bảng nghiệp vụ, TypeORM quản lý app_migrations riêng. FK không cấu hình cascade xóa dữ liệu nghiệp vụ; quy trình xóa tài khoản chưa được chốt.
+Sau migration 06 có 21 bảng nghiệp vụ (ba migration); TypeORM quản lý app_migrations riêng. FK không cấu hình cascade xóa dữ liệu nghiệp vụ; quy trình xóa tài khoản/retention history/challenge/usage/proof chưa được chốt. Không tự chạy migration mới lên DB phát triển/production. Đây vẫn là mô hình nội bộ, chưa xuất schema.sql/ERD cuối dự án.
+
+07 không thêm migration: policy username/tên/bio được xác nhận áp qua validation API, giữ dữ liệu cũ và generated normalization/unique constraint hiện có. Onboarding lưu users + user_settings atomically; settings row UPDATE/SHARE được dùng chung với trigger snapshot message. Chi tiết và giới hạn Unicode tại [ACCOUNT_BACKEND.md](ACCOUNT_BACKEND.md); không tự coi các cột nullable trước onboarding là public profile đã hoàn tất.
 
 ## Sơ đồ quan hệ phục vụ triển khai
 
