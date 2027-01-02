@@ -36,4 +36,4 @@ Chỉ tạo/migrate/seed/drop database test ngẫu nhiên, cluster do lệnh b�
 
 Job/outbox mới chỉ ghi bền vững; worker/durable feed/realtime/receipt ở 10–11 chưa nghiệm thu. Image transport/tải ảnh, hide/revoke/retention và các P/O chưa duyệt vẫn giữ trạng thái. Không coi local/test là production hoặc đăng nhập Google thật.
 
-Người dùng đã cho phép stage/commit/push thay đổi 08–09 trong lượt này; kết quả đồng bộ thực tế được ghi trong IMPLEMENTATION_STATUS sau khi kiểm tra remote. Không tự bắt đầu Prompt 10.
+Đã push commit mã `30628b1ae980a25b2d0cfbcd896a1a6383b61a3c` (08–09) lên main; remote được xác minh khớp SHA local. Nhật ký đồng bộ được commit riêng trong IMPLEMENTATION_STATUS. Không tự bắt đầu Prompt 10.

@@ -4,7 +4,7 @@ Cập nhật: 02/01/2027 (Asia/Saigon). Nguồn: kế hoạch phiên bản 1.0 v
 
 Tài liệu liên quan: [môi trường](ENVIRONMENT.md), [sổ quyết định](DECISIONS.md), [kế hoạch](../KE_HOACH_PHAT_TRIEN_TRANSLATED_APP.md), [bộ prompt](../BO_PROMPT_CODEX_TRANSLATED_APP.md).
 
-Nhiệm vụ được giao gần nhất: **09 — DONE_VERIFIED (backend local, PostgreSQL thật, auth fixture)**. Sáu route chat chữ/lịch sử, dedupe/rate/pending quota, snapshot và atomic job/outbox đã kiểm chứng: 20 nhóm PostgreSQL, 35 unit, 11 contract, auth 4 PASS + 1 Google thật SKIP, 2 HTTP e2e đạt. Người dùng yêu cầu commit/push 08–09; kết quả Git ghi ở cuối sau khi xác minh remote. 05 còn NEEDS_DECISION/BLOCKED_EXTERNAL cho provider/Google thật. Flutter demo chưa nối backend chat; 10 và các bước sau chưa bắt đầu.
+Nhiệm vụ được giao gần nhất: **09 — DONE_VERIFIED (backend local, PostgreSQL thật, auth fixture)**. Sáu route chat chữ/lịch sử, dedupe/rate/pending quota, snapshot và atomic job/outbox đã kiểm chứng: 20 nhóm PostgreSQL, 35 unit, 11 contract, auth 4 PASS + 1 Google thật SKIP, 2 HTTP e2e đạt. Kết quả 08–09 đã commit/push theo yêu cầu người dùng; bằng chứng remote ghi cuối tài liệu. 05 còn NEEDS_DECISION/BLOCKED_EXTERNAL cho provider/Google thật. Flutter demo chưa nối backend chat; 10 và các bước sau chưa bắt đầu.
 
 ## Yêu cầu riêng — Ảnh đề xuất trang chủ
 
@@ -340,3 +340,11 @@ Các mốc đã chốt: [00 — kiểm kê](../reports/00_PROJECT_AUDIT.md), [01
 - TDD test mới fail trước khi có route. Build thiếu type Express được sửa bằng ServerResponse Node hiện có và row typing, không thêm dependency. Hồi quy fixture cũ đếm tổng job/outbox hằng số fail sau thêm message API; đổi thành so tổng trước/sau rollback, chạy lại toàn bộ đạt. Không che lỗi bằng mock hoặc gọi provider thật.
 - Chỉ DB test ngẫu nhiên được migrate/seed/drop, cluster do test bật dừng sạch; không sửa .env/DB phát triển/cấu hình máy. Git đầu 09 giữ thay đổi 08 chưa commit. Không cloud/provider/Flutter/native build, không schema.sql/ERD cuối. 05/provider và giới hạn nền tảng giữ trạng thái cũ.
 - **Tiếp theo:** dừng sau 09. 10 vẫn TODO; cần worker/outbox lease/durable feed/recheck quyền trước emit/receipt khi được giao. Job/outbox hiện chỉ ghi bền vững; không báo đã có delivery/recovery worker. Người dùng đã yêu cầu đẩy 08–09 lên Git; kết quả remote sẽ ghi sau khi thực hiện.
+
+
+## Đồng bộ GitHub kết quả 08–09 (02/01/2027)
+
+- **DONE_VERIFIED:** theo yêu cầu mới của người dùng, commit `30628b1ae980a25b2d0cfbcd896a1a6383b61a3c` — `feat(api): add contacts permissions and durable text messaging`, 39 file/1400 insertions/36 deletions, gồm cả 08 đang có trong workspace và 09 vừa hoàn chỉnh.
+- Fetch trước commit xác nhận HEAD/origin/main không lệch. Push `bc12ef1..30628b1 main -> main` thành công; `git ls-remote origin refs/heads/main` khớp SHA local, working tree sạch sau push mã. Dùng credential helper manager đã có, chỉ PATH trong tiến trình; không đọc/in token, không sửa cấu hình toàn máy hoặc force-push.
+- Trước stage đã chạy toàn bộ kiểm tra ghi ở mục 09; sau hoàn thiện tài liệu `npm run test:contracts` vẫn 11/11. `git diff --cached --check` đạt; quét 39 file staged không phát hiện mẫu credential bảo vệ. .env/.local database/build web vẫn ignored, không phát hành/deploy hoặc migrate DB phát triển.
+- Nhật ký đồng bộ này được commit/push riêng sau commit mã. Không thay đổi chức năng, không tự bắt đầu Prompt 10 hoặc cấp quyền push cho lượt tương lai; kiểm tra SHA remote và trạng thái sạch lần cuối khi bàn giao.
