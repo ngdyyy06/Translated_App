@@ -63,8 +63,8 @@ PublicProfile={id,username,displayName,bio,avatarAvailable}; chỉ account onboa
 | PATCH /v1/me/profile | {displayName?,bio?}, ít nhất một field | Me; username bất biến; bio null hoặc string | 07 runtime |
 | GET /v1/me/settings | none | UserSettings {receiveLanguage,interfaceLanguage,settingsVersion,updatedAt} | 07 CORE |
 | PUT /v1/me/settings | {receiveLanguage,interfaceLanguage,expectedSettingsVersion} | UserSettings; 409 nếu version cũ | 07 CORE |
-| GET /v1/users/{userId} | none | PublicProfile nếu có quyền | 08 CORE |
-| GET /v1/users?q=...&cursor=...&limit=... | tìm username chuẩn hóa, không phone | Page<PublicProfile> đã lọc | 08 CORE |
+| GET /v1/users/{userId} | none | PublicProfile nếu có quyền | 08 runtime local |
+| GET /v1/users?q=...&cursor=...&limit=... | tìm prefix username chuẩn hóa literal, không phone | Page<PublicProfile> đã lọc | 08 runtime local |
 | GET /v1/users/{userId}/avatar-access | none | DownloadGrant nếu avatar được phép; upload chưa duyệt | PROPOSAL P05 |
 
 Hai ngôn ngữ độc lập vi/en/ja, onboarding gửi cả hai rõ ràng, không tự sao chép giá trị. Check expectedSettingsVersion và update cùng transaction/row lock; không đổi giá trị thì version không tăng. Snapshot cũ không sửa; offline chỉ hiệu lực sau server commit. Không dịch hồ sơ/tạo job khi đổi profile/settings. Unicode scalar không phải UTF-16 units hoặc grapheme; giữ nguyên NFD/emoji/whitespace hợp lệ, từ chối NUL/surrogate lẻ. Không trim/normalize hồ sơ hoặc tự sửa username input. Public profile endpoint ở 08 phải dùng cùng whitelist DTO, không thêm phone/identity/private object key.
@@ -111,22 +111,29 @@ Hai ngôn ngữ độc lập vi/en/ja, onboarding gửi cả hai rõ ràng, khô
 | PUT /v1/me/blocks/{userId} | {} | {userId,blocked:true}; idempotent | 08 CORE |
 | DELETE /v1/me/blocks/{userId} | none | {userId,blocked:false}; idempotent | 08 CORE |
 | GET /v1/me/blocks | cursor,limit | Page<{userId,profile (PublicProfile hoặc null)}> chỉ danh sách mình block | 08 CORE |
-| GET /v1/me/message-requests | cursor,limit | Page<ConversationSummary> được phép | PROPOSAL P01 |
-| PUT /v1/conversations/{conversationId}/request | {decision: 'accepted' hoặc 'declined'} | ConversationSummary; chỉ người được phép chuyển state; replay an toàn | PROPOSAL P01 |
+| POST /v1/me/message-requests | {peerUserId} | ContactRequestSummary; mở/tìm lại yêu cầu, không gửi tin | 08 runtime local, P01 DA_CHOT |
+| GET /v1/me/message-requests | state=pending hoặc declined, cursor,limit | Page<ContactRequestSummary> incoming và chưa direct | 08 runtime local |
+| PUT /v1/conversations/{conversationId}/request | {decision:'accepted' hoặc 'declined',expectedRequestVersion} | ContactRequestSummary; chỉ recipient, stale 409, replay ngay an toàn | 08 runtime local |
 
-Không tự follow/block (422). Block hai chiều ngăn gửi mới; quyền đọc lịch sử/ảnh cũ và nhận event theo policy đã chốt, không tự xóa lịch sử. Không lộ ai block ai; 403 chung nếu đối tượng được biết, 404 nếu không có quyền biết. Access={canReadHistory,canSend,canUpload,requestState:null|'pending'|'accepted'|'declined'}, booleans do server tính, chỉ phục vụ UI không thay guard. P01 follow lẫn nhau/người lạ/tin chờ/giới hạn/unfollow chưa chốt; hỏi trước 08, không mở chat theo giả định. HTTP/socket/upload dùng cùng policy; kiểm tra trong giao dịch hoặc cơ chế chống TOCTOU khi quyền thay đổi.
+**08/P01 đã được duyệt và triển khai:** mutual follow cho direct; một chiều/người lạ có pending, một tin chữ mỗi chiều và không ảnh trước accept. Recipient accept cấp hai chiều, giữ sau unfollow; declined chỉ recipient mở lại hoặc mutual consent. Block ẩn profile/search/list hai chiều, ngăn follow/send/event, xóa follow hai chiều và hủy accepted grant; unblock không tự khôi phục. Không tự xóa history, không tự chốt read/download history.
+
+`ContactRequestSummary={id,conversationId,peer,direction,state,requestVersion,pendingTextUsed,pendingTextLimit,permissions,createdAt,updatedAt}`. `permissions={mode:'direct'|'request'|'denied',canSendText,canSendImage,canReceiveEvents,pendingTextRemaining}` chỉ là hint, không có canReadHistory=true mặc định. `expectedRequestVersion` decimal int64 string bắt buộc; stale 409 REQUEST_VERSION_CONFLICT chống accept cũ phục hồi quyền sau block. Same transition replay an toàn, version tăng khi decision/block/mutual transition; counter reservation không tăng decision version. Slot reset bởi recipient accept hoặc mutual consent mới, không reset do open/replay/unblock.
+
+Search/page cần phiên và onboarding, limit 20 mặc định/100 tối đa. PG normalize/casefold và literal starts_with, sort username chuẩn hóa COLLATE C + UUID; cursor ký jose scope actor/query/owner/state, hạn 15 phút, sai/expired 400. GET public profile trong app không cho anonymous; active/onboarded/unblocked cả hai chiều mới hiện. GET blocks trả profile null theo visibility, chỉ owner xem block của mình. Không nhận phone/identity query, field ngoài DTO hoặc UUID không canonical. CONTACT_SELF 422; unknown/blocked 404 chung; REQUEST_NOT_ALLOWED 403; PENDING_LIMIT_REACHED 429; không lộ hướng block hoặc private profile fields.
+
+`ContactPolicyService.withPair` giữ PostgreSQL pair lock + users SHARE, recheck session và live state; mọi mutation follow/block/request và future authorize send/image/event dùng cùng policy/transaction. Pending quota rollback với storage failure. `authorizeMessage` trả requestId/version để 09–10 lưu cùng authority; `authorizeReceive` pending phải dùng sender/version đã lưu, không lấy lại version mới cho event cũ. Dedupe trước reserve; booleans UI không thay guard. Metadata request API của 08 không có message preview/receipt/unread. Send/history và ConversationSummary ở mục 5 đã có runtime 09 theo C20/C21; upload/business socket vẫn ở 17/10 chưa triển khai. Xem [CONTACTS_BACKEND.md](CONTACTS_BACKEND.md).
 
 ## 5. Hội thoại và lịch sử
 
 | Method / route | Request DTO | Response data | Phạm vi |
 |---|---|---|---|
-| POST /v1/conversations | {peerUserId} | ConversationSummary; 201 cặp mới, 200 cặp đã có và còn quyền | 09 CORE,P01 |
-| GET /v1/conversations | cursor,limit | Page<ConversationSummary> của mình | 09 CORE |
-| GET /v1/conversations/{conversationId} | none | ConversationSummary nếu member và có quyền | 09 CORE |
-| GET /v1/conversations/{conversationId}/messages | beforeSequence?,limit | MessagePage {items,nextBeforeSequence,hasMore} | 09 CORE |
-| GET /v1/conversations/{conversationId}/messages/{messageId} | none | Message đúng conversation và visibility | 09 CORE |
+| POST /v1/conversations | {peerUserId} | ConversationSummary; 201 cặp mới, 200 cặp đã có và còn quyền | 09 runtime local, P01 |
+| GET /v1/conversations | cursor,limit | Page<ConversationSummary> của mình | 09 runtime local |
+| GET /v1/conversations/{conversationId} | none | ConversationSummary nếu member | 09 runtime local |
+| GET /v1/conversations/{conversationId}/messages | beforeSequence?,limit | MessagePage {items,nextBeforeSequence,hasMore} | 09 runtime local |
+| GET /v1/conversations/{conversationId}/messages/{messageId} | none | Message đúng conversation, chỉ member | 09 runtime local |
 
-ConversationSummary={id,peer:PublicProfile,access:Access,lastSequence,lastMessage:Message|null,myReceipt:Receipt|null,peerReceipt:Receipt|null,unreadCount}. lastSequence/unreadCount decimal string, receipt null khi chưa có/không được chia sẻ. Preview tin cuối được phép, không lộ hide/revoke; unread chỉ tin nhận được phép chưa đọc, không tính hiệu hai sequence. UI P06. Cặp UUID chuẩn hóa unique, không tự chat/nhận member list; retry/concurrency một cặp, recheck quyền. List bootstrap keyset ID ổn định, client sắp theo hoạt động. History mặc định mới nhất ORDER BY sequence DESC, beforeSequence độc quyền (<), nextBeforeSequence bằng sequence thấp nhất trang nếu còn trang, null nếu hết. Client đảo thứ tự hiển thị; không giả định sequence liên tục, không timestamp/offset hoặc gọi dịch khi đọc.
+ConversationSummary={id,peer:PublicProfile|null,access:Access,lastSequence,lastMessage:Message|null,myReceipt:Receipt|null,peerReceipt:Receipt|null,unreadCount}. Access runtime 09={canReadHistory,canSend,canUpload,requestState}; requestState pending/accepted/declined/blocked. canUpload là quyền liên hệ, chưa có API upload. C20: member giữ quyền đọc tin đã lưu sau block/decline/unfollow; peer và peerReceipt null khi block. Peer cũng null nếu không còn active/onboarded. lastSequence/unreadCount decimal string, receipt null khi chưa có/không chia sẻ; unread đếm tin nhận chưa đọc và chưa revoked, không lấy hiệu sequence. Không có hide/revoke mutation hoặc receipt mutation ở 09; projection revoked phòng vệ redacts nội dung. UI P06 giữ đề xuất. Cặp canonical unique, không tự chat/nhận member list. List bootstrap UUID giảm dần, cursor ký gắn actor/scope TTL 15 phút; best-effort khi có chat mới, client reload/sắp theo hoạt động. History mới nhất ORDER BY sequence DESC, beforeSequence exclusive (<), int64 dương; nextBeforeSequence thấp nhất trang nếu còn trang, null nếu hết. Limit mặc định 20/tối đa 100. Không timestamp/offset hoặc gọi dịch khi đọc. Xem [MESSAGES_BACKEND.md](MESSAGES_BACKEND.md).
 
 <!-- fixture: createConversation -->
 ```json
@@ -193,11 +200,13 @@ ConversationSummary={id,peer:PublicProfile,access:Access,lastSequence,lastMessag
 
 | Method / route | Request DTO | Response data / quyền | Phạm vi |
 |---|---|---|---|
-| POST /v1/conversations/{conversationId}/messages | SendTextRequest {clientMessageId,kind:'text',originalText} | Message; 201 sau commit, 200 replay cùng payload, 409 khi reuse khác payload | 09 CORE |
+| POST /v1/conversations/{conversationId}/messages | SendTextRequest {clientMessageId,kind:'text',originalText} | Message; 201 sau commit, 200 replay cùng payload, 409 khi reuse khác payload | 09 runtime local |
 | GET /v1/conversations/{conversationId}/messages/{messageId}/translation | none | {messageId,targetLanguage,settingsVersion,messageVersion,translation}; chỉ text có quyền đọc | 11 CORE |
 | POST /v1/conversations/{conversationId}/messages/{messageId}/translation/retry | {} | Message; 202 job đã lưu, 200 nếu đã pending/processing phù hợp; không tạo tin mới | 11 CORE, O03 |
 
-MessageIdentity={id,conversationId,senderId,recipientId,clientMessageId,sequence,messageVersion,createdAt}. Active text thêm state:'active',kind:'text',originalText nguyên văn,attachment:null,targetLanguage,settingsVersion,translation. Translation={status,sourceLanguage,translatedText,updatedAt}; sourceLanguage nullable/mã nhận diện, không suy ra từ setting người gửi. Snapshot người nhận chỉ server gán. MessageVersion bắt đầu "1", tăng khi thay đổi hiển thị (dịch/thu hồi), không đồng nhất sequence/settingsVersion. GAP: migration 02 chưa có message_version, bổ sung trước cập nhật multi-device 09–10. ReplyToId chỉ thêm khi P07 duyệt.
+MessageIdentity={id,conversationId,senderId,recipientId,clientMessageId,sequence,messageVersion,createdAt}. Active text thêm state:'active',kind:'text',originalText nguyên văn,attachment:null,targetLanguage,settingsVersion,translation. Translation={status,sourceLanguage,translatedText,updatedAt}; sourceLanguage nullable/mã nhận diện, không suy ra từ setting người gửi. Snapshot người nhận chỉ server gán. MessageVersion bắt đầu "1", không đồng nhất sequence/settingsVersion; 09 đã bổ sung message_version qua migration MessageAcceptance. Tăng version khi dịch/thu hồi thay đổi hiển thị thuộc bước worker/thu hồi tương ứng, chưa chạy ở 09. ReplyToId chỉ thêm khi P07 duyệt.
+
+Runtime 09 áp C21: 2.000 Unicode scalar, 30 tin mới/60 giây/account, giữ nguyên text hợp lệ; từ chối rỗng/whitespace-only, NUL và surrogate lẻ. Rate PostgreSQL dùng accepted_at clock_timestamp và khóa cấp account, không dùng RAM. Replay trước quota, cùng conversation/kind/raw text trả tin đã lưu, không thêm pending slot/job/outbox; sau block vẫn có thể replay theo quyền đọc C20. Lỗi khác payload CLIENT_MESSAGE_CONFLICT 409, hết rate RATE_LIMITED 429, pending vẫn PENDING_LIMIT_REACHED 429. Message/translation pending/job/outbox/grant cùng transaction, không Google hoặc business emit. Outbox payload chỉ metadata ID/version/contact epoch. Xem MESSAGES_BACKEND.
 
 <!-- fixture: sendText -->
 ```json

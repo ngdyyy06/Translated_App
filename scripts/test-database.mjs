@@ -13,6 +13,9 @@ import { checkAuth } from '../apps/api/test/database/auth.mjs';
 import { checkOtp } from '../apps/api/test/database/otp.mjs';
 import { checkAccount } from '../apps/api/test/database/account.mjs';
 import { checkProfiles } from '../apps/api/test/database/profile.mjs';
+import { checkContacts } from '../apps/api/test/database/contacts.mjs';
+import { checkContactPolicy } from '../apps/api/test/database/contact-policy.mjs';
+import { checkMessages } from '../apps/api/test/database/messages.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const data = path.join(root,'.local','postgres','data');
@@ -75,7 +78,7 @@ try {
   await checkIdentity(test,database);
   stage='initial migration';
   const migrations=await test.runMigrations({transaction:'all'});
-  assert.equal(migrations.length,3);
+  assert.equal(migrations.length,5);
   assert.equal((await test.runMigrations({transaction:'all'})).length,0);
   console.log('PASS migration from empty database and repeat without duplicate');
   passed++;
@@ -86,10 +89,13 @@ try {
   await check('OTP and identity linking, durable limits and concurrent unlink', async()=>checkOtp(test, parseEnvironment({NODE_ENV:'test',DATABASE_URL:test.options.url,DATABASE_TIMEOUT_MS:'10000'})));
   await check('account/profile/settings HTTP, Unicode and concurrent versions', async()=>checkAccount(test, parseEnvironment({NODE_ENV:'test',DATABASE_URL:test.options.url,DATABASE_TIMEOUT_MS:'10000'})));
   await check('onboarding/profile policy, username races and atomic storage', async()=>checkProfiles(test, parseEnvironment({NODE_ENV:'test',DATABASE_URL:test.options.url,DATABASE_TIMEOUT_MS:'10000'})));
-  await check('21 business tables and UTF8/UTC',async()=>{
+  await check('contacts discovery, follow/block and request HTTP policy', async()=>checkContacts(test, parseEnvironment({NODE_ENV:'test',DATABASE_URL:test.options.url,DATABASE_TIMEOUT_MS:'10000'})));
+  await check('locked contact authorization, pending quota and block concurrency', async()=>checkContactPolicy(test, parseEnvironment({NODE_ENV:'test',DATABASE_URL:test.options.url,DATABASE_TIMEOUT_MS:'10000'})));
+  await check('message HTTP atomic send, replay, history and account rate limit', async()=>checkMessages(test, parseEnvironment({NODE_ENV:'test',DATABASE_URL:test.options.url,DATABASE_TIMEOUT_MS:'10000'})));
+  await check('22 business tables and UTF8/UTC',async()=>{
     const tables=await q("SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename<>'app_migrations'");
     assert.deepEqual(tables.map(row=>row.tablename).sort(), [
-      'users','user_settings','auth_identities','user_sessions','session_refresh_history','auth_otp_challenges','auth_otp_usage','auth_identity_proof_uses','follows','blocks',
+      'users','user_settings','auth_identities','user_sessions','session_refresh_history','auth_otp_challenges','auth_otp_usage','auth_identity_proof_uses','follows','blocks','contact_requests',
       'conversations','conversation_members','messages','message_translations','attachments',
       'message_receipts','device_tokens','translation_jobs','outbox_events','usage_counters','reports'
     ].sort());
@@ -169,6 +175,8 @@ try {
     }
   });
   await check('message, translation job and outbox roll back together',async()=>{
+    const counts=async()=> (await q('SELECT (SELECT count(*)::int FROM translation_jobs) AS jobs,(SELECT count(*)::int FROM outbox_events) AS events'))[0];
+    const before=await counts();
     const client=randomUUID();
     await assert.rejects(test.transaction(async manager=>{
       const [row]=await manager.query(messageSql(),[conversation,a,b,client,'rollback fixture']);
@@ -178,8 +186,7 @@ try {
       throw Error('intentional rollback');
     }),/intentional rollback/);
     assert.equal((await q('SELECT id FROM messages WHERE sender_id=$1 AND client_message_id=$2',[a,client])).length,0);
-    assert.equal((await q('SELECT message_id FROM translation_jobs')).length,1);
-    assert.equal((await q('SELECT id FROM outbox_events')).length,1);
+    assert.deepEqual(await counts(),before);
   });
   await check('image ownership and verified status; no translation for image',async()=>{
     const [attachment]=await q("INSERT INTO attachments(conversation_id,uploader_id,object_key,mime_type,byte_size) VALUES($1,$2,'test/image','image/png',100) RETURNING id",[conversation,a]);
@@ -205,12 +212,16 @@ try {
   if(failures===0) {
     stage='test-only rollback and rebuild';
     await test.undoLastMigration({transaction:'all'});
+    assert.equal((await q("SELECT count(*)::int AS n FROM information_schema.columns WHERE table_name='messages' AND column_name='message_version'"))[0].n,0);
+    await test.undoLastMigration({transaction:'all'});
+    assert.equal((await q("SELECT to_regclass('public.contact_requests') AS name"))[0].name,null);
+    await test.undoLastMigration({transaction:'all'});
     assert.equal((await q("SELECT to_regclass('public.auth_otp_challenges') AS name"))[0].name,null);
     await test.undoLastMigration({transaction:'all'});
     assert.equal((await q("SELECT to_regclass('public.session_refresh_history') AS name"))[0].name,null);
     await test.undoLastMigration({transaction:'all'});
     assert.equal((await q("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname='public' AND tablename<>'app_migrations'"))[0].n,0);
-    assert.equal((await test.runMigrations({transaction:'all'})).length,3);
+    assert.equal((await test.runMigrations({transaction:'all'})).length,5);
     console.log('PASS test-only migration rollback and rebuild'); passed++;
   }
 } catch(error) {

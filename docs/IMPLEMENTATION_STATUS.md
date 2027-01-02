@@ -1,10 +1,10 @@
 # Tiến độ triển khai Translated App
 
-Cập nhật: 01/01/2027 (Asia/Saigon). Nguồn: kế hoạch phiên bản 1.0 và bộ prompt cùng thư mục gốc.
+Cập nhật: 02/01/2027 (Asia/Saigon). Nguồn: kế hoạch phiên bản 1.0 và bộ prompt cùng thư mục gốc.
 
 Tài liệu liên quan: [môi trường](ENVIRONMENT.md), [sổ quyết định](DECISIONS.md), [kế hoạch](../KE_HOACH_PHAT_TRIEN_TRANSLATED_APP.md), [bộ prompt](../BO_PROMPT_CODEX_TRANSLATED_APP.md).
 
-Nhiệm vụ được giao gần nhất: **07 — DONE_VERIFIED (backend local, PostgreSQL thật, auth fixture)**. Người dùng đã chốt cả ba quy tắc P03/P04/P05; onboarding, đọc/sửa hồ sơ và settings/version đã hoàn tất. Kết quả cuối: 31 unit, 11 contract, 17 nhóm PostgreSQL/auth/OTP/account/profile, test:auth 4 PASS + 1 Google smoke thật SKIP, 2 HTTP e2e đều đạt. 06 giữ DONE_VERIFIED local/test; 05 vẫn NEEDS_DECISION/BLOCKED_EXTERNAL cho provider/Google thật. Không bắt đầu 08.
+Nhiệm vụ được giao gần nhất: **09 — DONE_VERIFIED (backend local, PostgreSQL thật, auth fixture)**. Sáu route chat chữ/lịch sử, dedupe/rate/pending quota, snapshot và atomic job/outbox đã kiểm chứng: 20 nhóm PostgreSQL, 35 unit, 11 contract, auth 4 PASS + 1 Google thật SKIP, 2 HTTP e2e đạt. Người dùng yêu cầu commit/push 08–09; kết quả Git ghi ở cuối sau khi xác minh remote. 05 còn NEEDS_DECISION/BLOCKED_EXTERNAL cho provider/Google thật. Flutter demo chưa nối backend chat; 10 và các bước sau chưa bắt đầu.
 
 ## Yêu cầu riêng — Ảnh đề xuất trang chủ
 
@@ -53,8 +53,8 @@ Trạng thái ban đầu của cả 26 nhiệm vụ là `TODO`. Ở lượt 00 c
 | 05 | Xác thực Google và phiên backend | 02, 03 | NEEDS_DECISION |
 | 06 | OTP số điện thoại và liên kết tài khoản | 05 | DONE_VERIFIED (local/test) |
 | 07 | Hồ sơ, username và ngôn ngữ backend | 05 | DONE_VERIFIED |
-| 08 | Follow, chặn và tin nhắn chờ backend | 07 | TODO |
-| 09 | Chat chữ qua API và lịch sử | 08 | TODO |
+| 08 | Follow, chặn và tin nhắn chờ backend | 07 | DONE_VERIFIED |
+| 09 | Chat chữ qua API và lịch sử | 08 | DONE_VERIFIED (backend local/DB test thật) |
 | 10 | Chat thời gian thực, outbox và receipt | 09 | TODO |
 | 11 | Worker dịch và hạn mức, dùng provider giả | 09, 10 | TODO |
 | 12 | Google Translation NMT thật | 11 | TODO |
@@ -72,7 +72,7 @@ Trạng thái ban đầu của cả 26 nhiệm vụ là `TODO`. Ở lượt 00 c
 | 24 | Triển khai staging/beta theo lời mời | 22, 23 + hạ tầng | TODO |
 | 25 | Chuẩn bị bản phát hành công khai | 24 | TODO |
 
-Các nhiệm vụ 05–25 chưa thực hiện. Kết quả 01–04 ghi riêng bên dưới; các trạng thái cũ trong nhật ký và các lượt tạo ảnh là lịch sử.
+Bảng trên và phần mở đầu phản ánh trạng thái hiện tại. Các ghi nhận bên dưới về nhiệm vụ, công cụ và lượt tạo ảnh trước đây là lịch sử; không dùng chúng thay trạng thái hiện tại.
 
 ## Thiết lập quy tắc và đối chiếu skill
 
@@ -316,3 +316,27 @@ Các mốc đã chốt: [00 — kiểm kê](../reports/00_PROJECT_AUDIT.md), [01
 - Kiểm tra lại `npm test` **31/31**, `npm run test:contracts` **11/11** và `git diff --cached --check` đạt. Các kiểm tra backend/PostgreSQL/auth đầy đủ của mốc 07 vẫn ghi phía trên; không chạy lại provider thật hoặc migration DB phát triển chỉ để push.
 - Push đầu chưa thành công do helper đường dẫn có khoảng trắng bị Git diễn giải sai, không phải lỗi quyền repository. Đã dùng Git Credential Manager có sẵn bằng helper `manager` và PATH chỉ trong tiến trình, push thành công; không đọc/in credential hoặc thay Git config/PATH toàn máy. Không force-push.
 - Bản ghi đồng bộ này được commit/push riêng sau commit mã để giữ bằng chứng kiểm chứng; không thay đổi tính năng hoặc trạng thái phạm vi/provider của 05–07.
+
+## Nhiệm vụ 08 — Contacts và quyền liên hệ (01/01/2027)
+
+- **IN_PROGRESS → DONE_VERIFIED — backend local/PostgreSQL thật, auth fixture.** Người dùng xác nhận cả ba câu hỏi P01; không còn policy chặn phần 08. Mutual direct, accepted giữ sau unfollow, một pending text mỗi chiều/không ảnh, decline và block/unblock đúng quyết định; không tự chốt history read/download hoặc các P/O khác.
+- File chính: `apps/api/src/contacts/*` (controller/service/policy/cursor/types/validation/domain error); migration `1798768800000-ContactRequests.ts`; AppModule/filter/config, `.env.example`, shared UUID validation length rõ; `test/database/contacts.mjs`, `contact-policy.mjs`, `test/unit/contact-validation.test.mjs`, test runner; DTO/typechecks, docs API/REALTIME/DATA_MODEL/DECISIONS/LOCAL_DEVELOPMENT; [hướng dẫn](CONTACTS_BACKEND.md), [báo cáo](../reports/08_CONTACTS_PERMISSIONS_REPORT.md).
+- 12 route runtime: search/public profile/followers/following, follow/unfollow, block/unblock/list block của mình, mở/list request và accept/decline. Projection không phone/identity/private object key. Search PostgreSQL NFC/casefold/literal prefix, limit 20/100, keyset cursor ký jose gắn actor/query/owner/state, typ/audience khác access token, TTL 15 phút. UUID canonical và field/query ngoài DTO bị từ chối. Block hai chiều được lọc tại SQL, block list trả profile null theo visibility.
+- Policy `withPair` khóa advisory theo cặp UUID canonical và users SHARE theo thứ tự, recheck session rồi đọc live state. Mutations dùng cùng khóa; follow/block race không giữ follow sau block. Request mỗi chiều unique, FK cùng conversation/member, CHECK counter 0..1 và version dương. Accepted grant độc lập follow; block hủy grant/increment version, không reset quota hoặc xóa message/history. Existing legacy member request_state không cấp quyền.
+- `authorizeMessage` và `authorizeReceive` là policy entry point chuẩn bị cho HTTP send/socket/upload/event tương lai; giữ pair lock và cùng transaction khi reserve quota/lưu. Các method đã kiểm chứng bằng SQL fixture, không có send/history/upload/business socket runtime ở 08. 09–10 phải dedupe trước reserve và lưu requestId/version từ grant với authority; event pending cũ không được gắn version mới để qua guard. Quyền history/download còn chờ quyết định tương ứng.
+- Test red/green: route HTTP fail trước implementation. Test tìm ra guard receive pending thiếu sự kiện self cho thiết bị khác, stale accept sau block/unblock và stale event epoch sau pending mới; đã sửa và chạy lại đạt. UUID trailing newline có test từ chối và kiểm tra length explicit. Hồi quy sau thay đổi common validator không lỗi. Kiểm tra constraint max pending/member/self, transactional quota race/rollback, version replay và block/session revoke trong lúc chờ pair lock trên PostgreSQL thật; không che bằng mock.
+- **Lệnh/kết quả cuối:** `npm run db:test` exit 0 **19/19 nhóm** (bốn migration/22 bảng, down cả bốn/up lại, hồi quy 05–07, HTTP contacts/privacy/pagination và locked policy/counter concurrency/history preservation). `npm test` exit 0 **35/35**. `npm run test:contracts` exit 0 **11/11**, thêm negative typechecks decision thiếu version và forged permission. `npm run test:auth` exit 0 **4 PASS + 1 Google smoke thật SKIP**. `npm run verify:local` exit 0 build/35 unit/TypeORM UTF8/**2 HTTP e2e**. `npm ls --depth=0` và `git diff --check` exit 0.
+- Không dependency/provider mới, không gọi SMS/dịch/ảnh thật hoặc đổi Flutter. Chỉ database test ngẫu nhiên được migrate/seed/drop; cluster do test bật dừng sạch, `.env`/DB phát triển giữ nguyên. Git đầu lượt sạch tại bc12ef1; thay đổi 08 chưa stage/commit/push. Các giới hạn auth/provider/platform cũ không được nâng trạng thái.
+- **Phụ thuộc cho bước sau:** 09 cần lưu grant/version authority cùng message và dedupe trước quota; 10 cần outbox/durable feed, full message visibility, recheck contact trước emit; 17 cần image grant/finalize và quyền nội dung cụ thể; history/read/download và retention theo quyết định còn mở. Đây là dependency được ghi, không đánh dấu các nhiệm vụ đó đã bắt đầu. Dừng sau 08, README/schema.sql/ERD cuối chưa bàn giao.
+
+
+## Nhiệm vụ 09 — Tin chữ và lịch sử API (02/01/2027)
+
+- **IN_PROGRESS → DONE_VERIFIED — backend local/PostgreSQL thật, auth fixture.** Người dùng duyệt C20 giữ quyền đọc tin đã lưu sau block/decline/unfollow (peer profile null khi block), C21 2.000 Unicode scalar/tin và 30 tin mới/60 giây/account, replay không tính thêm. Không còn policy chặn 09; không tự chốt download ảnh/retention/P06/P07.
+- File chính: `apps/api/src/messages/*`, migration `1798772400000-MessageAcceptance.ts`, AppModule/filter/ContactPolicy expiry clock; `test/database/messages.mjs`, `scripts/test-database.mjs`; contracts/types/typechecks/test và docs API/DATA_MODEL/DECISIONS/LOCAL_DEVELOPMENT/REALTIME. [Hướng dẫn](MESSAGES_BACKEND.md), [báo cáo](../reports/09_TEXT_MESSAGES_HISTORY_REPORT.md), [kế hoạch](superpowers/plans/2027-01-01-chat-text-history.md).
+- Sáu route create/list/detail/send/history/single. Pair lock giữ đồng bộ với 08; sender advisory lock cấp account dedupe trên mọi conversation trước rate/pending reserve. Settings SHARE và trigger cấp sequence/snapshot; lưu message/version/contact grant, translation pending, job/outbox metadata cùng transaction. Chỉ ack sau commit; không Google hoặc business socket. Session expiry dùng PostgreSQL clock_timestamp sau chờ.
+- Projection allowlist không phone/identity/object key/grant; sender translatedText null, recipient đọc stored translated text. History exclusive sequence, list cursor ký actor/scope TTL 15 phút; bigint decimal string. Summary mỗi mục cùng SQL snapshot cho profile/contact/last message/receipt/unread. Đọc không tạo job/receipt/dịch lại. Redaction revoked_at chỉ phòng vệ, không triển khai thao tác 19.
+- **Kiểm tra cuối:** `npm run db:test` exit 0 **20/20 nhóm**, năm migration/22 bảng/down cả năm/up lại; HTTP send/create race, global rate race, idempotency/cross-instance, pending rollback/outbox failure/commit visibility, settings hai hướng/revoke khi chờ, history tới hết trang với tin mới, outsider/Unicode/bigint max/privacy/block/decline. `npm test` **35/35**, `npm run test:contracts` **11/11** và negative typecheck mới, `npm run test:auth` **4 PASS + 1 Google thật SKIP**, `npm run verify:local` build/35 unit/UTF8/**2 HTTP e2e**, tất cả exit 0. `npm ls --depth=0` đạt; `git diff --check` đạt sau sửa CR cuối dòng Markdown.
+- TDD test mới fail trước khi có route. Build thiếu type Express được sửa bằng ServerResponse Node hiện có và row typing, không thêm dependency. Hồi quy fixture cũ đếm tổng job/outbox hằng số fail sau thêm message API; đổi thành so tổng trước/sau rollback, chạy lại toàn bộ đạt. Không che lỗi bằng mock hoặc gọi provider thật.
+- Chỉ DB test ngẫu nhiên được migrate/seed/drop, cluster do test bật dừng sạch; không sửa .env/DB phát triển/cấu hình máy. Git đầu 09 giữ thay đổi 08 chưa commit. Không cloud/provider/Flutter/native build, không schema.sql/ERD cuối. 05/provider và giới hạn nền tảng giữ trạng thái cũ.
+- **Tiếp theo:** dừng sau 09. 10 vẫn TODO; cần worker/outbox lease/durable feed/recheck quyền trước emit/receipt khi được giao. Job/outbox hiện chỉ ghi bền vững; không báo đã có delivery/recovery worker. Người dùng đã yêu cầu đẩy 08–09 lên Git; kết quả remote sẽ ghi sau khi thực hiện.

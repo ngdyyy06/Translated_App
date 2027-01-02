@@ -193,3 +193,11 @@ Theo lựa chọn người dùng, chỉ hoàn thiện local/test, chưa chọn p
 ## Account/profile/settings — Prompt 07
 
 Xem [ACCOUNT_BACKEND.md](ACCOUNT_BACKEND.md) cho năm route runtime, policy P03/P04/P05 đã được duyệt, giới hạn Unicode, onboarding transaction và row lock/settingsVersion. Không cần dependency/migration mới; sử dụng schema và PostgreSQL normalization/unique constraint hiện có. Auth fixture trong `npm run db:test` chỉ dùng local/test, không thay provider production. Lệnh có thêm account/profile HTTP, username/onboarding concurrency, rollback, privacy, Unicode boundary và snapshot gửi tin cạnh tranh settings; không áp schema/seed vào DB phát triển. Public user/search API, Flutter và ảnh chưa thuộc 07.
+
+## Contacts/quyền liên hệ — Prompt 08
+
+Xem [CONTACTS_BACKEND.md](CONTACTS_BACKEND.md) cho P01 đã duyệt, search/public profile/follow/block/request API, cursor, requestVersion và policy dùng chung cho 09/10/17. `CONTACT_PENDING_TEXT_LIMIT=1` không được tăng bằng env vượt mức đã duyệt. Thêm một migration contact_requests, tổng bốn migration/22 bảng; `db:test` tạo database riêng và kiểm tra quota/block/request concurrency, không tự migrate DB phát triển. Cần quản lý migration theo quy trình riêng trước khi dùng API với database ngoài test; không có auto migration lúc startup. Không cloud/provider/Flutter/business send hoặc socket mới ở 08.
+
+## Tin chữ/lịch sử — Prompt 09
+
+Xem [MESSAGES_BACKEND.md](MESSAGES_BACKEND.md) cho sáu route runtime, C20/C21, idempotency trước quota, snapshot/commit và projection. `npm run db:test` hiện kiểm tra năm migration/22 bảng, send/history HTTP và concurrency trên PostgreSQL test riêng, down cả năm/up lại. Không tự áp migration vào database phát triển, không Google/SMS/cloud hoặc Flutter integration. Outbox/job chỉ được ghi bền vững; worker/realtime ở 10–11 chưa triển khai.

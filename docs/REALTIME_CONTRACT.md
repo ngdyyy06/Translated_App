@@ -4,6 +4,8 @@ Thiết kế 1.0, 31/12/2026 — Prompt 03; cập nhật 05 có gateway **auth/s
 
 ## 1. Auth, quyền và kết nối
 
+**Cập nhật 08:** đã có ContactPolicyService dùng chung live contact state/khóa cặp cho HTTP và để 09/10/17 dùng khi triển khai. Business socket vẫn chưa có. P01 đã chốt; block commit phải chặn send/event mới, unblock không restore grant. Event pending phải mang requestVersion snapshot có thẩm quyền khi lưu, rồi authorizeReceive so với state hiện tại; không được thay epoch cũ bằng epoch mới. Đồng bộ counter/message/outbox và message visibility/thu hồi phải hoàn thiện ở 09–10; 08 không tự phát event hoặc quyết quyền đọc history. [Hướng dẫn policy](CONTACTS_BACKEND.md).
+
 - Namespace runtime /chat ở 05. accessToken qua handshake auth, không query string/refresh token; WSS production. Xác thực phiên và origin trước xử lý. `session.check` phản hồi chính `{userId,sessionId}` qua ACK, không có nội dung chat. Guard kiểm tra DB mỗi packet/event; polling 1 giây phát hiện hết hạn/thu hồi ngoài process (cộng thời gian query), revoke cùng process ngắt ngay sau commit. Business events ở 10 cần kiểm tra quyền/phiên ngay trước phát nội dung; không dựa polling để phát nội dung trái quyền. Xem [AUTH_PROVIDER.md](AUTH_PROVIDER.md).
 - Backend tự ánh xạ phiên→actor→đích user/session/room nội bộ. Không lệnh client join(roomId), subscribe(userId) hoặc gửi tùy ý. Nếu subscription tối ưu được thêm, conversationId chỉ là đề nghị và phải check quyền server.
 - Mỗi event/replay kiểm tra phiên, membership, visibility và policy block/tin chờ giống HTTP. Room không thay quyền. Khi quyền đổi, hủy routing liên quan; invalidation tối thiểu cho actor đã biết hội thoại, không phát nội dung/preview/URL ký khi mất quyền.
@@ -306,3 +308,8 @@ HTTP PUT receipt chỉ actor hiện tại; read ≤ received ≤ last_sequence v
 | Logout/đổi account | Cách ly cache/cursor/pending/socket; policy O07. |
 
 Đây là tiêu chí triển khai 10/11/19, chưa chạy runtime Socket.IO ở Prompt 03. Hiện kiểm tra DTO, ví dụ và invariants hợp đồng với test:contracts.
+
+
+## Chuẩn bị đã có từ Prompt 09 (02/01/2027)
+
+HTTP send đã lưu message_version, contact_mode/request ID/version và outbox payload metadata cùng transaction với message/translation job. Chưa có worker/durable feed/business emit/receipt mutation. Bước 10 phải recheck policy live trước phát, dùng authority epoch đã lưu, không nâng event cũ sang request version mới. C20 giữ quyền đọc lịch sử sau block không cho phép emit mới giữa hai bên khi block. Xem [MESSAGES_BACKEND.md](MESSAGES_BACKEND.md).

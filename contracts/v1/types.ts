@@ -13,7 +13,10 @@ export type ErrorCode =
   | 'USERNAME_TAKEN' | 'IDENTITY_CONFLICT' | 'LAST_IDENTITY'
   | 'CLIENT_MESSAGE_CONFLICT' | 'SETTINGS_VERSION_CONFLICT' | 'INVALID_STATE'
   | 'OTP_INVALID' | 'OTP_EXPIRED' | 'RATE_LIMITED' | 'QUOTA_EXCEEDED'
-  | 'PAYLOAD_TOO_LARGE' | 'UNSUPPORTED_MEDIA_TYPE' | 'SYNC_RESET_REQUIRED';
+  | 'PAYLOAD_TOO_LARGE' | 'UNSUPPORTED_MEDIA_TYPE' | 'SYNC_RESET_REQUIRED'
+  | ContactErrorCode;
+
+export type ContactErrorCode = 'CONTACT_SELF' | 'REQUEST_NOT_ALLOWED' | 'PENDING_LIMIT_REACHED' | 'REQUEST_VERSION_CONFLICT';
 
 export interface Success<T> {
   success: true;
@@ -84,12 +87,35 @@ export interface OnboardingRequest {
   interfaceLanguage: Language;
 }
 export interface UpdateProfileRequest { displayName?: string; bio?: string | null }
+export interface Page<T> { items:T[]; nextCursor:Cursor|null; hasMore:boolean }
+export interface ContactPermissions {
+  mode:'direct'|'request'|'denied'; canSendText:boolean; canSendImage:boolean;
+  canReceiveEvents:boolean; pendingTextRemaining:number|null;
+}
+export interface OpenContactRequest { peerUserId:UUID }
+export interface ContactDecisionRequest { decision:'accepted'|'declined'; expectedRequestVersion:Decimal }
+export interface ContactRequestSummary {
+  id:UUID; conversationId:UUID; peer:PublicProfile; direction:'incoming'|'outgoing';
+  state:'pending'|'accepted'|'declined'; requestVersion:Decimal; pendingTextUsed:number; pendingTextLimit:number;
+  permissions:ContactPermissions; createdAt:UtcTimestamp; updatedAt:UtcTimestamp;
+}
+export interface BlockListItem { userId:UUID; profile:PublicProfile|null }
 export interface UpdateSettingsRequest {
   receiveLanguage: Language;
   interfaceLanguage: Language;
   expectedSettingsVersion: Decimal;
 }
 export interface CreateConversationRequest { peerUserId: UUID }
+export interface ConversationSummary {
+  id:UUID;
+  peer:PublicProfile|null;
+  access:{canReadHistory:boolean;canSend:boolean;canUpload:boolean;requestState:'pending'|'accepted'|'declined'|'blocked'};
+  lastSequence:Decimal;
+  lastMessage:Message|null;
+  myReceipt:Receipt|null;
+  peerReceipt:Receipt|null;
+  unreadCount:Decimal;
+}
 export interface SendTextRequest {
   clientMessageId: UUID;
   kind: 'text';

@@ -8,6 +8,7 @@ export interface AppConfig {
   readonly port: number;
   readonly corsOrigins: readonly string[];
   readonly auth: AuthConfig;
+  readonly contacts: { readonly pendingTextLimit:number };
   readonly database: {
     readonly url: string;
     readonly ssl: boolean;
@@ -72,6 +73,7 @@ export function parseEnvironment(env: Environment): AppConfig {
     port: integer(env, 'PORT', 3000, 1, 65535),
     corsOrigins: Object.freeze([...new Set(origins)]),
     auth: parseAuthConfig(env, nodeEnv === 'production'),
+    contacts: Object.freeze({pendingTextLimit:integer(env,'CONTACT_PENDING_TEXT_LIMIT',1,1,1)}),
     database: Object.freeze({
       url,
       ssl: ssl === 'true',

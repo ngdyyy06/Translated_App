@@ -10,7 +10,7 @@ export function text(value: unknown, max: number): string {
   return value;
 }
 export function challengeId(value: unknown): string {
-  if (typeof value !== 'string' || !uuid.test(value)) throw new BadRequestException();
+  if (typeof value !== 'string' || value.length !== 36 || !uuid.test(value)) throw new BadRequestException();
   return value;
 }
 export function otpCode(value: unknown): string {

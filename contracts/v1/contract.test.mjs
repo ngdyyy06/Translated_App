@@ -162,7 +162,9 @@ test('contract matches initial database constraints and identifies actual gaps',
     'NEW.received_through_sequence > current_sequence'
   ]) assert.ok(ddl.includes(phrase),phrase);
   assert.ok(!/\bmessage_version\b/.test(ddl),'base migration intentionally has no message version');
-  assert.ok(api.includes('GAP: migration 02 chưa có message_version'));
+  const acceptance=read('apps/api/src/database/migrations/1798772400000-MessageAcceptance.ts');
+  for(const field of ['message_version','contact_request_version','accepted_at','payload jsonb'])assert.ok(acceptance.includes(field));
+  assert.ok(api.includes('09 đã bổ sung message_version'));
   assert.ok(realtime.includes('account sync cursor'));
   for(const name of ['users','user_settings','auth_identities','user_sessions','follows','blocks','conversations','conversation_members','messages','attachments','message_translations','message_receipts','translation_jobs','outbox_events','device_tokens','usage_counters','reports'])assert.ok(ddl.includes('CREATE TABLE '+name+' ('));
 });

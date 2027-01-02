@@ -14,6 +14,7 @@ Trạng thái: đã kiểm thử trên PostgreSQL 18.6 UTF-8, timezone UTC, Type
 | auth_otp_challenges | Thêm ở 06 local/test: purpose, user/session/device binding, số private, provider reference private, expiry/cooldown, attempt snapshot và consume. |
 | auth_otp_usage | Thêm ở 06: counter theo scope/window UTC; scope phone/device/IP dùng HMAC, global counter không cần account. |
 | auth_identity_proof_uses | Thêm ở 06: hash Google proof đã dùng link, user FK và consumed_at; không lưu raw proof. |
+| contact_requests | Thêm ở 08: một record mỗi conversation/requester, recipient FK cùng member, state/version quyết định và counter pending 0..1. |
 | follows | PK follower_id + followed_id, không tự follow. |
 | blocks | PK blocker_id + blocked_id, không tự block. |
 | conversations | UUID; cặp UUID user_low < user_high duy nhất; counter last_sequence. |
@@ -28,9 +29,11 @@ Trạng thái: đã kiểm thử trên PostgreSQL 18.6 UTF-8, timezone UTC, Type
 | usage_counters | PK user_id + metric + period_start; used không âm, period_end hợp lệ. |
 | reports | UUID; reporter, người hoặc tin bị báo cáo, lý do và trạng thái xử lý. |
 
-Sau migration 06 có 21 bảng nghiệp vụ (ba migration); TypeORM quản lý app_migrations riêng. FK không cấu hình cascade xóa dữ liệu nghiệp vụ; quy trình xóa tài khoản/retention history/challenge/usage/proof chưa được chốt. Không tự chạy migration mới lên DB phát triển/production. Đây vẫn là mô hình nội bộ, chưa xuất schema.sql/ERD cuối dự án.
+Sau migration 08 có 22 bảng nghiệp vụ (bốn migration); TypeORM quản lý app_migrations riêng. FK không cấu hình cascade xóa dữ liệu nghiệp vụ; quy trình xóa tài khoản/retention history/challenge/usage/proof/request chưa được chốt. Không tự chạy migration mới lên DB phát triển/production. Đây vẫn là mô hình nội bộ, chưa xuất schema.sql/ERD cuối dự án.
 
 07 không thêm migration: policy username/tên/bio được xác nhận áp qua validation API, giữ dữ liệu cũ và generated normalization/unique constraint hiện có. Onboarding lưu users + user_settings atomically; settings row UPDATE/SHARE được dùng chung với trigger snapshot message. Chi tiết và giới hạn Unicode tại [ACCOUNT_BACKEND.md](ACCOUNT_BACKEND.md); không tự coi các cột nullable trước onboarding là public profile đã hoàn tất.
+
+08 dùng `contact_requests` làm authority mỗi chiều, không lấy `conversation_members.request_state` cũ làm grant. Block không xóa conversation/member/messages/translations; chỉ xóa follows giữa cặp và invalidates request/grant version. 09 đã lưu grant snapshot cùng message/outbox; recheck quyền trước emit vẫn thuộc 10. Xem [CONTACTS_BACKEND.md](CONTACTS_BACKEND.md) và [MESSAGES_BACKEND.md](MESSAGES_BACKEND.md).
 
 ## Sơ đồ quan hệ phục vụ triển khai
 
@@ -92,3 +95,9 @@ Migration thực tế cho database phát triển phải do người dùng chủ 
 - npm run db:test: 13/13 kiểm tra đạt, gồm migration từ rỗng, rerun không lặp, seed, 17 bảng, username tranh chấp Unicode, identity/follow/block, pair, membership, chống gửi lặp và order, snapshot và race đổi ngôn ngữ, atomic rollback, ảnh, receipt/job/outbox/usage, down/up test-only. PostgreSQL test đã được xóa riêng an toàn.
 - npm run verify:local: build đạt, 28/28 unit test và 2/2 HTTP e2e đạt; PostgreSQL native/TypeORM UTF-8 đạt. Không có dependency mới.
 - Database phát triển chưa chạy migration/seed tự động; chỉ kiểm chứng migration trên database test theo Prompt 02. Không triển khai auth, API, worker, client hoặc provider. Schema.sql và ERD đầy đủ sẽ xuất đồng bộ từ phiên bản cuối khi dự án hoàn chỉnh.
+
+## Bổ sung runtime Prompt 09 — 02/01/2027
+
+Migration thứ năm `1798772400000-MessageAcceptance.ts` thêm `messages.message_version`, `contact_mode`, `contact_request_id`, `contact_request_version` và `accepted_at`; trigger giữ grant bất biến và kiểm tra request đúng conversation/sender/recipient/version khi insert pending. Index `(sender_id,accepted_at)` phục vụ cửa sổ 30 tin/60 giây cấp tài khoản. `outbox_events.payload` là JSON object chứa metadata ID/version/contact epoch, không lưu lại text. Tổng vẫn 22 bảng nghiệp vụ.
+
+API 09 đã lưu message/translation pending/job/outbox cùng transaction; khóa gửi cấp account thực hiện dedupe trước quota và khóa cặp/settings như 08/07. Trigger sequence/snapshot cũ giữ nguyên. Các đoạn “chưa có API” phía trên là nghiệm thu lịch sử 02, không phải trạng thái 09. Không worker/emit hoặc migration development tự động. Xem [MESSAGES_BACKEND.md](MESSAGES_BACKEND.md).

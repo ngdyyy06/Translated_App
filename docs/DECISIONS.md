@@ -1,10 +1,10 @@
 # Sổ quyết định Translated App
 
-Cập nhật: 01/01/2027 (Asia/Saigon). Nhiệm vụ ghi nhận hiện tại: 07; giữ nhật ký các nhiệm vụ trước bên dưới.
+Cập nhật: 02/01/2027 (Asia/Saigon). Nhiệm vụ ghi nhận hiện tại: 09; giữ nhật ký các nhiệm vụ trước bên dưới.
 
 Tài liệu liên quan: [tiến độ](IMPLEMENTATION_STATUS.md), [môi trường](ENVIRONMENT.md).
 
-Nguồn: `../KE_HOACH_PHAT_TRIEN_TRANSLATED_APP.md` phiên bản 1.0, quy tắc chung trong `../BO_PROMPT_CODEX_TRANSLATED_APP.md` và xác nhận người dùng ghi theo từng mốc. Phạm vi được giao hiện tại là hoàn chỉnh 07; không tự bắt đầu 08. Chỉ dẫn Git/README và các quyền đồng bộ riêng từng lượt được ghi bên dưới, không tự kế thừa quyền push cho nhiệm vụ mới.
+Nguồn: `../KE_HOACH_PHAT_TRIEN_TRANSLATED_APP.md` phiên bản 1.0, quy tắc chung trong `../BO_PROMPT_CODEX_TRANSLATED_APP.md` và xác nhận người dùng ghi theo từng mốc. Phạm vi hiện tại là hoàn chỉnh 09 và đẩy kết quả 08–09 lên Git theo yêu cầu mới; không tự bắt đầu 10. Các quyền đồng bộ chỉ áp dụng lượt được giao.
 
 ## Cách đọc trạng thái
 
@@ -37,12 +37,14 @@ Trạng thái quyết định khác với trạng thái nhiệm vụ trong `IMPL
 | C17 | DA_CHOT | Mục tiêu cuối cùng Android, iPhone/iPad, Windows, macOS, Linux và web; mỗi nền tảng phải được build/kiểm thử thực tế. | Kế hoạch §1, §9 |
 | C18 | DA_CHOT | Chưa làm chat nhóm, gọi thoại/video, voice message, story, bảng tin, bot AI, sửa nội dung tin đã gửi, thanh toán hay quảng cáo. | Kế hoạch §4.4; quy tắc chung |
 | C19 | DA_CHOT | Secrets ở backend/secret store; không ghi chat/OTP/token vào log. Thiết kế dịch phía server không quảng bá E2EE. Không tự bật dịch vụ tính phí hoặc công khai sản phẩm. | Kế hoạch §10–11; quy tắc chung |
+| C20 | DA_CHOT | Hai thành viên giữ quyền đọc tin đã lưu sau block/decline/unfollow. Khi đang block, hồ sơ peer trong list/detail null; không xóa hoặc dịch lại lịch sử. Quyền tải ảnh chờ phần tương ứng. | Người dùng duyệt câu hỏi Prompt 09 |
+| C21 | DA_CHOT | Tối đa 2.000 Unicode scalar/tin chữ, 30 tin mới trong cửa sổ trượt 60 giây/account; replay đúng không tính thêm. Đồng thời áp quota pending 1 tin/chiều của P01. | Người dùng duyệt câu hỏi Prompt 09 |
 
 ## Theo dõi đề xuất và các mục được xác nhận sau đó
 
 | ID | Trạng thái | Đề xuất trong kế hoạch | Điểm còn phải chốt | Phụ thuộc |
 |---|---|---|---|---|
-| P01 | DE_XUAT | Follow một chiều; follow nhau chat trực tiếp; người lạ vào tin nhắn chờ. | Điều kiện gửi/chấp nhận/từ chối; giới hạn tin chờ; tác động unfollow/block lên quyền liên hệ. | Trước hợp đồng quyền ở 03 và triển khai 08–10/17 |
+| P01 | DA_CHOT | Follow hai chiều chat trực tiếp; một chiều/người lạ vào tin chờ; accept cấp quyền hai chiều và giữ sau unfollow. Mỗi bên khởi tạo tối đa 1 tin chữ trước accept, không ảnh; decline không cho gửi lại đến khi recipient chủ động mở lại hoặc mutual follow. | Người dùng xác nhận cả ba câu hỏi khi giao 08 ngày 01/01/2027. Block ẩn hai chiều, xóa follow hai chiều và hủy accepted grant; unblock không khôi phục. Không xóa lịch sử; quyền đọc đã chốt C20 ở 09, quyền tải ảnh chờ phần tương ứng. | 08 và policy dùng chung cho 09/10/17 |
 | P02 | DE_XUAT | Google **hoặc** số điện thoại, có thể liên kết vào cùng tài khoản. | Xác nhận mỗi phương thức có thể đăng ký độc lập và có hỗ trợ liên kết trong bản đầu. Không suy ra bắt buộc có cả hai. | 03, 05–06, 13 |
 | P03 | DA_CHOT | Username 3–30 ký tự ASCII `a-z`, số, dấu chấm/gạch dưới; không phân biệt hoa thường khi tra cứu; bản đầu chưa cho đổi. | Người dùng đồng ý cả ba quy tắc khi tiếp tục 07 ngày 01/01/2027. Raw hợp lệ lưu nguyên văn; uniqueness chuẩn hóa do PostgreSQL. | 07 và các bước dùng username |
 | P04 | DA_CHOT | Hai lựa chọn ngôn ngữ giao diện và nhận tin độc lập, chỉ vi/en/ja; onboarding gửi rõ cả hai. | Người dùng đồng ý ngày 01/01/2027; thay đề xuất mặc định giống nhau. Mốc backend của tin vẫn theo C10. | 07, 13–14 |
@@ -164,3 +166,17 @@ Theo yêu cầu mới của người dùng: gom báo cáo nghiệm thu hoàn ch�
 ## Cho phép đồng bộ kết quả 05–07 lên GitHub
 
 **DA_CHOT — 01/01/2027:** người dùng yêu cầu “đẩy lên git” sau nghiệm thu 07. Cho phép stage/commit/push các thay đổi hiện tại của 05–07 (mã, migration, lockfile, contracts, hướng dẫn, quyết định, tiến độ và báo cáo) lên repository đã cấu hình `ngdyyy06/Translated_App`, nhánh main. Secrets, database, SDK/cache/build local vẫn bị bỏ qua. Chỉ áp dụng lượt đồng bộ này; không tự cấp quyền push các nhiệm vụ tương lai, không force-push hoặc ghi đè lịch sử remote.
+
+## Quy tắc P01 được xác nhận cho 08
+
+- **DA_CHOT — 01/01/2027:** người dùng duyệt cả ba câu hỏi P01 trong lượt 08: mutual follow direct; một chiều/người lạ pending; recipient accept cho cả hai và giữ sau unfollow. Pending mỗi chiều tối đa 1 tin chữ, không ảnh; declined chỉ recipient mở lại hoặc khi mutual follow. Block ẩn discovery/ngăn follow/send/event cả hai, xóa follow hai chiều và hủy accepted grant; unblock không khôi phục. Không xóa history; quyền đọc/tải history chờ phần tương ứng.
+- Khởi tạo request là API riêng của 08, chỉ metadata và conversation skeleton; không tự thực hiện send/history API 09. Hai chiều có thể có request riêng, không tự accept chéo chỉ vì client mở. Quota/version giữ qua replay/open/unblock; recipient accept hoặc mutual transition mới là consent để reset pending slot. `CONTACT_PENDING_TEXT_LIMIT=1` được kiểm tra config và DB, không tự nâng quota bằng env.
+- Lựa chọn kỹ thuật: pair advisory lock PostgreSQL và users SHARE, recheck session sau wait; request state authority ở bảng mới contact_requests, không tin field member legacy. Thêm expectedRequestVersion để ngăn stale accept phục hồi quyền sau block; grant snapshot requestId/version phải được lưu ở 09–10 khi tạo authority message/event. Policy guard event pending từ chối epoch cũ; không tự thay version mới vào sự kiện cũ.
+- Không thêm provider/dependency/Redis/queue. Các quyền cụ thể history/download, event visibility/revoke, chính sách retention và O/P khác ngoài P01 giữ nguyên; không auto commit/push 08 theo quyền Git riêng lượt trước.
+
+## Quyết định và quyền Git cho Prompt 09
+
+- **DA_CHOT:** người dùng duyệt giữ quyền đọc tin đã lưu sau block/decline/unfollow; peer profile null khi block, không xóa/dịch lại. C20 không tự cấp quyền tải ảnh.
+- **DA_CHOT:** 2.000 Unicode scalar/tin chữ và 30 tin mới/60 giây/account; replay chính xác không tính thêm, pending 1 tin/chiều vẫn áp dụng (C21). Không chốt quota chi phí dịch/SMS/ảnh hoặc retention.
+- **DA_CHOT — 02/01/2027:** người dùng yêu cầu “tiep tuc phan dang gio cua promt nay va day len git”. Cho phép hoàn chỉnh 09 và stage/commit/push thay đổi 08–09 đang có lên main/origin của dự án. Không force-push, không gửi secrets/.env/database/build và không cấp quyền tự push nhiệm vụ sau.
+- Kỹ thuật: sender advisory lock và persisted message accepted_at cho rolling limit, PostgreSQL clock_timestamp sau chờ; immutable request epoch trong message/outbox. Không dependency/provider/queue mới, không tự thực hiện 10.

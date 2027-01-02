@@ -1,5 +1,6 @@
 import type { SendTextRequest, TextMessage, UserSettings, UpdateReceiptRequest, OtpVerifyRequest, PhoneLinkVerifyRequest } from './types.ts';
 import type { OnboardingRequest, UpdateProfileRequest } from './types.ts';
+import type { ContactDecisionRequest, OpenContactRequest, ConversationSummary } from './types.ts';
 import { examples } from './examples.ts';
 
 // Negative compile-time checks: malformed fixtures must not type-check.
@@ -24,3 +25,13 @@ const renamedProfile: UpdateProfileRequest = { username: 'new_username' };
 // @ts-expect-error account ownership is derived from session
 const forgedOnboarding: OnboardingRequest = { username: 'example', displayName: 'Example', receiveLanguage: 'vi', interfaceLanguage: 'en', userId: 'forged' };
 void [renamedProfile,forgedOnboarding];
+// @ts-expect-error decisions must bind to the request version observed by the recipient
+const blindAccept: ContactDecisionRequest = { decision: 'accepted' };
+// @ts-expect-error clients do not choose their own direct-chat permission
+const forgedContact: OpenContactRequest = { peerUserId: 'peer', canSendImage: true };
+void [blindAccept,forgedContact];
+// @ts-expect-error lastSequence must preserve bigint precision on the wire
+const numericConversation: ConversationSummary['lastSequence']=9007199254740993;
+// @ts-expect-error send requests cannot forge the reserved contact authority
+const forgedGrant: SendTextRequest={...examples.sendText,requestVersion:'1'};
+void [numericConversation,forgedGrant];

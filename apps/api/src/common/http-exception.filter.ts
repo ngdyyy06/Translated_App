@@ -5,6 +5,8 @@ import type { ServerResponse } from 'node:http';
 import { errorResponse } from './error-response.js';
 import { AuthDomainError } from '../auth/auth-domain.error.js';
 import { AccountDomainError } from '../accounts/account-domain.error.js';
+import { ContactDomainError } from '../contacts/contact-domain.error.js';
+import { MessageDomainError } from '../messages/message-domain.error.js';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -17,7 +19,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const requestId = String(response.getHeader('X-Request-Id') ?? 'unavailable');
     for (const header of ['Content-Length', 'Content-Encoding', 'Content-Disposition']) response.removeHeader(header);
     const body = errorResponse(status, requestId);
-    if (exception instanceof AuthDomainError || exception instanceof AccountDomainError) body.error.code = exception.code;
+    if (exception instanceof AuthDomainError || exception instanceof AccountDomainError || exception instanceof ContactDomainError || exception instanceof MessageDomainError) body.error.code = exception.code;
     this.adapterHost.httpAdapter.reply(response, body, body.error.statusCode);
   }
 }
